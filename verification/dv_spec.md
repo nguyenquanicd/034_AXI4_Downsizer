@@ -737,8 +737,8 @@ The regression simulated 7,257,367 clock cycles.
 
 Compared: specification 0.2, tests, runner, results.
 
-1. Section 15.3 of the specification asks for bind files for SVA-002 and SVA-004 to SVA-009. The testbench checks these rules in the scoreboard at the pins (DEC-017, pending).
-2. Section 15.3 asks for covergroups. The testbench has counters, because the simulator flow has no coverage database (DEC-017, pending).
+1. Section 15.3 of the specification asks for bind files for SVA-002 and SVA-004 to SVA-009. The testbench checks these rules in the scoreboard at the pins (DEC-017, confirmed on 2026-12-25).
+2. Section 15.3 asks for covergroups. The testbench has counters, because the simulator flow has no coverage database (DEC-017, confirmed on 2026-12-25).
 3. Section 15.2 names CFG-AXI4-DEF for most directed tests. The regression runs them in all configurations where they apply.
 
 ### 12.2 Gaps of the method
