@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1470" height="700" viewBox="350 280 1470 700" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="350" y="280" width="1470" height="700" fill="#FFFFFF"/>
+<rect x="530" y="410" width="1140" height="540" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="630" y="680" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="706" text-anchor="middle">Lane control</text>
+<text x="700" y="728" text-anchor="middle">(function)</text>
+<rect x="980" y="680" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1120" y="706" text-anchor="middle">u_split</text>
+<text x="1120" y="728" text-anchor="middle">(m_vlsit_dns_burst_split)</text>
+<rect x="1450" y="680" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1520" y="706" text-anchor="middle">Push control</text>
+<text x="1520" y="728" text-anchor="middle">(function)</text>
+<rect x="570" y="510" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">u_beat</text>
+<text x="700" y="558" text-anchor="middle">(m_vlsit_dns_beat_addr)</text>
+<rect x="1410" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1520" y="536" text-anchor="middle">u_len_fifo</text>
+<text x="1520" y="558" text-anchor="middle">(m_vlsit_sfifo_1clk)</text>
+<rect x="1050" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1120" y="536" text-anchor="middle">Beat counter</text>
+<text x="1120" y="558" text-anchor="middle">(function)</text>
+<rect x="1410" y="850" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1520" y="876" text-anchor="middle">u_resp_fifo</text>
+<text x="1520" y="898" text-anchor="middle">(m_vlsit_sfifo_1clk)</text>
+<rect x="1040" y="850" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1120" y="876" text-anchor="middle">Response merge</text>
+<text x="1120" y="898" text-anchor="middle">(function)</text>
+<text x="445" y="536" text-anchor="middle">BEAT</text>
+<text x="445" y="558" text-anchor="middle">slots</text>
+<text x="1120" y="331" text-anchor="middle">BCNT</text>
+<text x="1120" y="353" text-anchor="middle">beat count</text>
+<text x="1755" y="706" text-anchor="middle">BST</text>
+<text x="1755" y="728" text-anchor="middle">burst</text>
+<text x="430" y="876" text-anchor="middle">RSP</text>
+<text x="430" y="898" text-anchor="middle">response</text>
+<text x="435" y="706" text-anchor="middle">REQ</text>
+<text x="435" y="728" text-anchor="middle">request</text>
+<text x="1648" y="451" text-anchor="end">u_lane</text>
+<text x="1648" y="473" text-anchor="end">(m_vlsit_dns_wr_lane)</text>
+<text x="795" y="696" text-anchor="middle">ACC</text>
+<text x="733" y="602" text-anchor="middle">ATT</text>
+<text x="1285" y="696" text-anchor="middle">BPU</text>
+<text x="1553" y="602" text-anchor="middle">LPU</text>
+<text x="1553" y="772" text-anchor="middle">RPU</text>
+<text x="1215" y="526" text-anchor="middle">LEN</text>
+<text x="1225" y="866" text-anchor="middle">RLS</text>
+<path d="M 570 540 L 480 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="480,540 492,534 492,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1120 510 L 1120 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1120,360 1126,372 1114,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1590 710 L 1720 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1720,710 1708,716 1708,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 480 880 L 1040 880" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1040,880 1028,886 1028,874" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 480 710 L 630 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,710 618,716 618,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 710 L 980 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="980,710 968,716 968,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 680 L 700 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,570 706,582 694,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1260 710 L 1450 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1450,710 1438,716 1438,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1520 680 L 1520 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1520,570 1526,582 1514,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1520 740 L 1520 850" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1520,850 1514,838 1526,838" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1410 540 L 1190 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1190,540 1202,534 1202,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1410 880 L 1200 880" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1200,880 1212,874 1212,886" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

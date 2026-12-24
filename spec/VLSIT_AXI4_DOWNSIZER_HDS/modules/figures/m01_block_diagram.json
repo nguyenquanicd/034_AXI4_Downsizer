@@ -1,0 +1,364 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m01_block_diagram.drawio",
+  "table_suffix": "M_VLSIT_DNS_WR_PATH",
+  "layout": {
+    "gap_h": 150,
+    "gap_v": 110,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_wr_path",
+      "(m_vlsit_dns_wr_path)"
+    ],
+    "block_label": [
+      "u_wr_path",
+      "(m_vlsit_dns_wr_path)"
+    ],
+    "block_row": [
+      "u_wr_path (m_vlsit_dns_wr_path)",
+      "Write path of the downsizer.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "u_wr_path (m_vlsit_dns_wr_path) frame",
+    "Write path of the downsizer.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "SAW",
+    "SW",
+    "MB",
+    "MAW",
+    "MW",
+    "SB"
+  ],
+  "blocks": [
+    {
+      "key": "AWS",
+      "label": [
+        "AW stage",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 1,
+      "col": 0,
+      "row_name": "AW stage (function)",
+      "function": "Holds one write request, finds its lane by the ID, and gives the request to the lane when the lane has room.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "WS",
+      "label": [
+        "W stages",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 2,
+      "col": 1,
+      "row_name": "W stages (function)",
+      "function": "Holds one wide write beat and offers its slots one after the other. The AXI3 profile has one more stage that finds the lane of the write data ID.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "BM",
+      "label": [
+        "B routing",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 1,
+      "row_name": "B routing (function)",
+      "function": "Finds the lane of a response and offers the merged response when the lane reports the last one.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "LN",
+      "label": [
+        "gen_lane[n].u_lane",
+        "(m_vlsit_dns_wr_lane)"
+      ],
+      "width": 240,
+      "row": 1,
+      "col": 1,
+      "row_name": "gen_lane[n].u_lane (m_vlsit_dns_wr_lane)",
+      "function": "One lane for each write ID in flight. It holds the splitter, the beat counters and the merged response.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "AS",
+      "label": [
+        "AW select",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 1,
+      "col": 2,
+      "row_name": "AW select (function)",
+      "function": "Chooses the lane that drives the address channel. In the AXI3 profile it opens a burst for the beat in the W stage only.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SLA",
+      "label": [
+        "u_aw_slice",
+        "(m_vlsit_dns_slice)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 3,
+      "row_name": "u_aw_slice (m_vlsit_dns_slice)",
+      "function": "Optional register slice of the address channel.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "SLW",
+      "label": [
+        "u_w_slice",
+        "(m_vlsit_dns_slice)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 2,
+      "row_name": "u_w_slice (m_vlsit_dns_slice)",
+      "function": "Optional register slice of the data channel.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "SLB",
+      "label": [
+        "u_b_slice",
+        "(m_vlsit_dns_slice)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 0,
+      "row_name": "u_b_slice (m_vlsit_dns_slice)",
+      "function": "Optional register slice of the response channel.",
+      "source": "Section 4.1"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "REQ",
+      "src": "AWS",
+      "src_side": "R",
+      "dst": "LN",
+      "dst_side": "L"
+    },
+    {
+      "id": "BEAT",
+      "src": "LN",
+      "src_side": "B",
+      "dst": "WS",
+      "dst_side": "T"
+    },
+    {
+      "id": "BST",
+      "src": "LN",
+      "src_side": "R",
+      "dst": "AS",
+      "dst_side": "L"
+    },
+    {
+      "id": "AWU",
+      "src": "AS",
+      "src_side": "R",
+      "dst": "SLA",
+      "dst_side": "L"
+    },
+    {
+      "id": "WUP",
+      "src": "WS",
+      "src_side": "R",
+      "dst": "SLW",
+      "dst_side": "L"
+    },
+    {
+      "id": "RSP",
+      "src": "BM",
+      "src_side": "B",
+      "dst": "LN",
+      "dst_side": "T"
+    },
+    {
+      "id": "BUP",
+      "src": "BM",
+      "src_side": "L",
+      "dst": "SLB",
+      "dst_side": "R"
+    }
+  ],
+  "externals": [
+    {
+      "id": "SAW",
+      "block": "AWS",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SAW",
+        "AW (sub)"
+      ]
+    },
+    {
+      "id": "SW",
+      "block": "WS",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SW",
+        "W (sub)"
+      ]
+    },
+    {
+      "id": "MB",
+      "block": "BM",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "MB",
+        "B (mgr)"
+      ]
+    },
+    {
+      "id": "MAW",
+      "block": "SLA",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "MAW",
+        "AW (mgr)"
+      ]
+    },
+    {
+      "id": "MW",
+      "block": "SLW",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "MW",
+        "W (mgr)"
+      ]
+    },
+    {
+      "id": "SB",
+      "block": "SLB",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "SB",
+        "B (sub)"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "REQ",
+      "name": "Accepted request with lane number",
+      "category": "custom",
+      "active": "AW stage -> lane",
+      "signals": "w_aw_lane, w_lane_ready, reg_aw fields"
+    },
+    {
+      "id": "BEAT",
+      "name": "Slots of the next beat and M-side beat count",
+      "category": "custom",
+      "active": "lane -> W stages",
+      "signals": "w_lane_ent, w_lane_more, w_lane_first, w_lane_last, w_lane_beat_ok, w_lane_beat_last; back: w_ws_load, w_ws_lane, w_up_wfire"
+    },
+    {
+      "id": "BST",
+      "name": "M-side burst",
+      "category": "custom",
+      "active": "lane -> AW select",
+      "signals": "w_lane_bst_valid, w_lane_bst; back: w_lane_open, w_up_awready"
+    },
+    {
+      "id": "AWU",
+      "name": "Selected burst",
+      "category": "custom",
+      "active": "AW select -> u_aw_slice",
+      "signals": "w_up_awvalid, w_up_awready, w_up_aw"
+    },
+    {
+      "id": "WUP",
+      "name": "Narrow write beat",
+      "category": "custom",
+      "active": "W stages -> u_w_slice",
+      "signals": "w_up_wvalid, w_up_wready, w_up_wdata, w_up_wstrb, w_lane_beat_last, reg_ws_id"
+    },
+    {
+      "id": "RSP",
+      "name": "Response of one M-side burst",
+      "category": "custom",
+      "active": "B routing -> lane",
+      "signals": "w_lane_resp; back: w_lane_resp_last, w_lane_resp_code, w_lane_id, w_lane_busy"
+    },
+    {
+      "id": "BUP",
+      "name": "Merged response",
+      "category": "custom",
+      "active": "B routing -> u_b_slice",
+      "signals": "w_up_bvalid, w_up_bresp"
+    },
+    {
+      "id": "SAW",
+      "name": "Write address channel, S side",
+      "category": "AXI4 or AXI3",
+      "active": "TOP -> u_wr_path",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "SW",
+      "name": "Write data channel, S side",
+      "category": "AXI4 or AXI3",
+      "active": "TOP -> u_wr_path",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "MB",
+      "name": "Write response channel, M side",
+      "category": "AXI4 or AXI3",
+      "active": "TOP -> u_wr_path",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "MAW",
+      "name": "Write address channel, M side",
+      "category": "AXI4 or AXI3",
+      "active": "u_wr_path -> TOP",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "MW",
+      "name": "Write data channel, M side",
+      "category": "AXI4 or AXI3",
+      "active": "u_wr_path -> TOP",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "SB",
+      "name": "Write response channel, S side",
+      "category": "AXI4 or AXI3",
+      "active": "u_wr_path -> TOP",
+      "signals": "Section 5.1"
+    }
+  ],
+  "legend_note": "Solid block: module instance. Dashed block: function written in the RTL of the framed module.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

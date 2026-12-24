@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="430" viewBox="430 380 1080 430" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="430" y="380" width="1080" height="430" fill="#FFFFFF"/>
+<rect x="600" y="410" width="760" height="370" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="640" y="510" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Decode</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="910" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="980" y="536" text-anchor="middle">Segment load</text>
+<text x="980" y="558" text-anchor="middle">(function)</text>
+<rect x="910" y="680" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="980" y="706" text-anchor="middle">Splitter FSM</text>
+<text x="980" y="728" text-anchor="middle">(function)</text>
+<rect x="1200" y="510" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1260" y="536" text-anchor="middle">Chunk loop</text>
+<text x="1260" y="558" text-anchor="middle">(function)</text>
+<text x="1338" y="451" text-anchor="end">u_split</text>
+<text x="1338" y="473" text-anchor="end">(m_vlsit_dns_burst_split)</text>
+<text x="785" y="526" text-anchor="middle">DEC</text>
+<text x="1008" y="602" text-anchor="middle">LD</text>
+<text x="1075" y="526" text-anchor="middle">SEG</text>
+<text x="1090" y="696" text-anchor="middle">STEP</text>
+<text x="1445" y="536" text-anchor="middle">BST</text>
+<text x="1445" y="558" text-anchor="middle">burst</text>
+<text x="505" y="536" text-anchor="middle">REQ</text>
+<text x="505" y="558" text-anchor="middle">request</text>
+<path d="M 1320 540 L 1410 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1410,540 1398,546 1398,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 550 540 L 640 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="640,540 628,546 628,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 760 540 L 910 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="910,540 898,546 898,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 980 570 L 980 680" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="980,680 974,668 986,668" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 540 L 1200 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1200,540 1188,546 1188,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 710 L 1260 710 L 1260 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1260,570 1266,582 1254,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

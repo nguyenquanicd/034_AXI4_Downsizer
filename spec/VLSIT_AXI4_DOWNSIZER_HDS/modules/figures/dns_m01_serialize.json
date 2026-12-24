@@ -1,0 +1,112 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p..................."
+  },
+  {
+   "name": "cycle",
+   "wave": "====================",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19"
+   ]
+  },
+  [
+   "S side W",
+   {
+    "name": "i_axi_wvalid",
+    "wave": "0.1......0.........."
+   },
+   {
+    "name": "o_axi_wready",
+    "wave": "0..10...10.........."
+   },
+   {
+    "name": "i_axi_wdata",
+    "wave": "x.=.=....x..........",
+    "data": [
+     "A0",
+     "A1"
+    ]
+   }
+  ],
+  [
+   "W stage",
+   {
+    "name": "reg_ws_valid",
+    "wave": "0...1...........0..."
+   },
+   {
+    "name": "reg_ws_slot",
+    "wave": "x...=.====...===x...",
+    "data": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "0",
+     "1",
+     "2",
+     "3"
+    ]
+   },
+   {
+    "name": "reg_ws_slot_last",
+    "wave": "x...=...........x...",
+    "data": [
+     "3"
+    ]
+   }
+  ],
+  [
+   "to W slice",
+   {
+    "name": "w_up_wdata",
+    "wave": "x....=====...===x...",
+    "data": [
+     "A0.0",
+     "A0.1",
+     "A0.2",
+     "A0.3",
+     "A1.0",
+     "A1.1",
+     "A1.2",
+     "A1.3"
+    ]
+   },
+   {
+    "name": "w_lane_beat_last",
+    "wave": "0..............10..."
+   },
+   {
+    "name": "w_up_wready",
+    "wave": "01.......0..1......."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01 Write beats are cut into slots; the W slice fills when the M side stalls"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."
+ }
+}

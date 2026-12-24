@@ -1,0 +1,298 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m03_block_diagram.drawio",
+  "table_suffix": "M_VLSIT_DNS_RD_PATH",
+  "layout": {
+    "gap_h": 150,
+    "gap_v": 110,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_rd_path",
+      "(m_vlsit_dns_rd_path)"
+    ],
+    "block_label": [
+      "u_rd_path",
+      "(m_vlsit_dns_rd_path)"
+    ],
+    "block_row": [
+      "u_rd_path (m_vlsit_dns_rd_path)",
+      "Read path of the downsizer.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "u_rd_path (m_vlsit_dns_rd_path) frame",
+    "Read path of the downsizer.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "SAR",
+    "SR",
+    "MAR",
+    "MR"
+  ],
+  "blocks": [
+    {
+      "key": "ARS",
+      "label": [
+        "AR stage",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 0,
+      "row_name": "AR stage (function)",
+      "function": "Holds one read request until the ID rule and the depth allow it.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "IDR",
+      "label": [
+        "ID rule",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 1,
+      "col": 0,
+      "row_name": "ID rule (function)",
+      "function": "Stores the ID in flight and the number of transactions. Another ID waits until the number is zero.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SP",
+      "label": [
+        "u_split",
+        "(m_vlsit_dns_burst_split)"
+      ],
+      "width": 280,
+      "row": 0,
+      "col": 1,
+      "row_name": "u_split (m_vlsit_dns_burst_split)",
+      "function": "Makes the bursts of the narrow side.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "SLA",
+      "label": [
+        "u_ar_slice",
+        "(m_vlsit_dns_slice)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 2,
+      "row_name": "u_ar_slice (m_vlsit_dns_slice)",
+      "function": "Optional register slice of the address channel.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "BA",
+      "label": [
+        "u_beat",
+        "(m_vlsit_dns_beat_addr)"
+      ],
+      "width": 260,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_beat (m_vlsit_dns_beat_addr)",
+      "function": "Gives the first and last slot of each wide beat from a queue of accepted requests.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "WR",
+      "label": [
+        "Word register",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 1,
+      "row_name": "Word register (function)",
+      "function": "Collects the narrow beats of one wide beat and merges their responses.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SLR",
+      "label": [
+        "u_r_slice",
+        "(m_vlsit_dns_slice)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 0,
+      "row_name": "u_r_slice (m_vlsit_dns_slice)",
+      "function": "Optional register slice of the data channel.",
+      "source": "Section 4.1"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "ACC",
+      "src": "ARS",
+      "src_side": "R",
+      "dst": "SP",
+      "dst_side": "L"
+    },
+    {
+      "id": "GO",
+      "src": "IDR",
+      "src_side": "T",
+      "dst": "ARS",
+      "dst_side": "B"
+    },
+    {
+      "id": "ATT",
+      "src": "IDR",
+      "src_side": "R",
+      "dst": "BA",
+      "dst_side": "L"
+    },
+    {
+      "id": "BST",
+      "src": "SP",
+      "src_side": "R",
+      "dst": "SLA",
+      "dst_side": "L"
+    },
+    {
+      "id": "SLOT",
+      "src": "BA",
+      "src_side": "B",
+      "dst": "WR",
+      "dst_side": "T"
+    },
+    {
+      "id": "RUP",
+      "src": "WR",
+      "src_side": "L",
+      "dst": "SLR",
+      "dst_side": "R"
+    }
+  ],
+  "externals": [
+    {
+      "id": "SAR",
+      "block": "ARS",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SAR",
+        "AR (sub)"
+      ]
+    },
+    {
+      "id": "SR",
+      "block": "SLR",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "SR",
+        "R (sub)"
+      ]
+    },
+    {
+      "id": "MAR",
+      "block": "SLA",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "MAR",
+        "AR (mgr)"
+      ]
+    },
+    {
+      "id": "MR",
+      "block": "WR",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "MR",
+        "R (mgr)"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "ACC",
+      "name": "Accepted request",
+      "category": "custom",
+      "active": "AR stage -> u_split",
+      "signals": "w_ar_go, w_split_ready, reg_ar fields"
+    },
+    {
+      "id": "GO",
+      "name": "Permission",
+      "category": "custom",
+      "active": "ID rule -> AR stage",
+      "signals": "w_ar_ok, reg_rd_busy, reg_rd_full, reg_rd_id"
+    },
+    {
+      "id": "ATT",
+      "name": "Attributes of the accepted request",
+      "category": "custom",
+      "active": "ID rule -> u_beat",
+      "signals": "w_ar_go, reg_ar_addr low bits, reg_ar_len, reg_ar_size, reg_ar_burst"
+    },
+    {
+      "id": "BST",
+      "name": "M-side burst",
+      "category": "custom",
+      "active": "u_split -> u_ar_slice",
+      "signals": "w_up_arvalid, w_up_arready, burst fields"
+    },
+    {
+      "id": "SLOT",
+      "name": "Slots of the wide beat",
+      "category": "custom",
+      "active": "u_beat -> Word register",
+      "signals": "w_slot_first, w_slot_last, w_beat_last; back: w_word_done"
+    },
+    {
+      "id": "RUP",
+      "name": "Wide read beat",
+      "category": "custom",
+      "active": "Word register -> u_r_slice",
+      "signals": "reg_word_full, w_up_rready, reg_word_id, w_up_rdata, reg_word_resp, reg_word_last"
+    },
+    {
+      "id": "SAR",
+      "name": "Read address channel, S side",
+      "category": "AXI4 or AXI3",
+      "active": "TOP -> u_rd_path",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "SR",
+      "name": "Read data channel, S side",
+      "category": "AXI4 or AXI3",
+      "active": "u_rd_path -> TOP",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "MAR",
+      "name": "Read address channel, M side",
+      "category": "AXI4 or AXI3",
+      "active": "u_rd_path -> TOP",
+      "signals": "Section 5.1"
+    },
+    {
+      "id": "MR",
+      "name": "Read data channel, M side",
+      "category": "AXI4 or AXI3",
+      "active": "TOP -> u_rd_path",
+      "signals": "Section 5.1"
+    }
+  ],
+  "legend_note": "Solid block: module instance. Dashed block: function written in the RTL of the framed module.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

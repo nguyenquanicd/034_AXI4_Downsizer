@@ -1,0 +1,134 @@
+{
+ "title": "Use of m_vlsit_axi4_downsizer",
+ "out_name": "dns_programming_flow.drawio",
+ "nodes": [
+  {
+   "id": "BEGIN",
+   "kind": "start",
+   "text": "Start"
+  },
+  {
+   "id": "S01",
+   "kind": "step",
+   "option": "M",
+   "text": "Choose the top module and the parameters"
+  },
+  {
+   "id": "S02",
+   "kind": "step",
+   "option": "M",
+   "text": "Assert the reset with the clock running"
+  },
+  {
+   "id": "S03",
+   "kind": "step",
+   "option": "M",
+   "text": "Release the reset for the IP and both neighbours"
+  },
+  {
+   "id": "S04",
+   "kind": "step",
+   "option": "M",
+   "text": "Issue a request on AW or AR"
+  },
+  {
+   "id": "S05",
+   "kind": "decision",
+   "option": "M",
+   "text": "Write request?"
+  },
+  {
+   "id": "S06",
+   "kind": "step",
+   "option": "O",
+   "text": "Send all write beats on W"
+  },
+  {
+   "id": "S07",
+   "kind": "step",
+   "option": "O",
+   "text": "Take one response on B"
+  },
+  {
+   "id": "S08",
+   "kind": "step",
+   "option": "O",
+   "text": "Take all read beats on R"
+  },
+  {
+   "id": "S09",
+   "kind": "decision",
+   "option": "M",
+   "text": "Response is SLVERR or DECERR?"
+  },
+  {
+   "id": "S10",
+   "kind": "step",
+   "option": "O",
+   "text": "Handle the error in the manager"
+  },
+  {
+   "id": "FINISH",
+   "kind": "end",
+   "text": "End"
+  }
+ ],
+ "edges": [
+  {
+   "src": "BEGIN",
+   "dst": "S01"
+  },
+  {
+   "src": "S01",
+   "dst": "S02"
+  },
+  {
+   "src": "S02",
+   "dst": "S03"
+  },
+  {
+   "src": "S03",
+   "dst": "S04"
+  },
+  {
+   "src": "S04",
+   "dst": "S05"
+  },
+  {
+   "src": "S05",
+   "dst": "S06",
+   "label": "yes"
+  },
+  {
+   "src": "S05",
+   "dst": "S08",
+   "label": "no"
+  },
+  {
+   "src": "S06",
+   "dst": "S07"
+  },
+  {
+   "src": "S07",
+   "dst": "S09"
+  },
+  {
+   "src": "S08",
+   "dst": "S09"
+  },
+  {
+   "src": "S09",
+   "dst": "S10",
+   "label": "yes"
+  },
+  {
+   "src": "S09",
+   "dst": "FINISH",
+   "label": "no"
+  },
+  {
+   "src": "S10",
+   "dst": "FINISH"
+  }
+ ]
+}

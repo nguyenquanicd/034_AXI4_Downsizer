@@ -1,0 +1,103 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p.........................."
+  },
+  {
+   "name": "cycle",
+   "wave": "===========================",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ]
+  },
+  [
+   "M side B",
+   {
+    "name": "i_axi_bvalid",
+    "wave": "0..........10..10..10......"
+   },
+   {
+    "name": "o_axi_bready",
+    "wave": "01........................."
+   },
+   {
+    "name": "i_axi_bresp",
+    "wave": "x..........=x..=x..=x......",
+    "data": [
+     "OKAY",
+     "SLVERR",
+     "OKAY"
+    ]
+   }
+  ],
+  [
+   "lane",
+   {
+    "name": "u_lane.reg_resp_merged",
+    "wave": "=...........=...=...=......",
+    "data": [
+     "EXOKAY",
+     "OKAY",
+     "SLVERR",
+     "EXOKAY"
+    ]
+   },
+   {
+    "name": "u_lane.reg_txn_cnt",
+    "wave": "=..=................=......",
+    "data": [
+     "0",
+     "1",
+     "0"
+    ]
+   }
+  ],
+  [
+   "to B slice",
+   {
+    "name": "w_up_bvalid",
+    "wave": "0..................10......"
+   },
+   {
+    "name": "w_up_bresp",
+    "wave": "x..................=x......",
+    "data": [
+     "SLVERR"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03 Error: SLVERR of the second of three bursts is kept until the last response"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."
+ }
+}

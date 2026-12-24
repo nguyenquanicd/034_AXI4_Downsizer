@@ -1,0 +1,115 @@
+{
+ "page_name": "FSM_BURST_SPLIT",
+ "out_name": "dns_burst_split_fsm.drawio",
+ "function": "burst splitter",
+ "initial": "ENUM_ST_IDLE",
+ "reset": {
+  "signal": "i_rst_n_axi",
+  "active_level": "low"
+ },
+ "state_pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+ "states": [
+  {
+   "name": "ENUM_ST_IDLE",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "no request"
+   ]
+  },
+  {
+   "name": "ENUM_ST_SEG0",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "segment continues or next request loaded"
+   ]
+  },
+  {
+   "name": "ENUM_ST_SEG1",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "segment continues"
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "src": "ENUM_ST_IDLE",
+   "dst": "ENUM_ST_IDLE",
+   "label": "no request"
+  },
+  {
+   "src": "ENUM_ST_IDLE",
+   "dst": "ENUM_ST_SEG0",
+   "label": "request loaded"
+  },
+  {
+   "src": "ENUM_ST_SEG0",
+   "dst": "ENUM_ST_SEG0",
+   "label": "segment continues or next request loaded"
+  },
+  {
+   "src": "ENUM_ST_SEG0",
+   "dst": "ENUM_ST_SEG1",
+   "label": "second segment"
+  },
+  {
+   "src": "ENUM_ST_SEG0",
+   "dst": "ENUM_ST_IDLE",
+   "label": "request finished"
+  },
+  {
+   "src": "ENUM_ST_SEG1",
+   "dst": "ENUM_ST_SEG1",
+   "label": "segment continues"
+  },
+  {
+   "src": "ENUM_ST_SEG1",
+   "dst": "ENUM_ST_IDLE",
+   "label": "last segment finished"
+  },
+  {
+   "src": "ENUM_ST_SEG1",
+   "dst": "ENUM_ST_SEG0",
+   "label": "finished and next loaded"
+  }
+ ],
+ "condition_aliases": [
+  {
+   "label": "no request",
+   "expression": "!w_load"
+  },
+  {
+   "label": "request loaded",
+   "expression": "w_load"
+  },
+  {
+   "label": "segment continues or next request loaded",
+   "expression": "!w_seg_done || (!w_two_seg && w_load)"
+  },
+  {
+   "label": "second segment",
+   "expression": "w_seg_done && w_two_seg"
+  },
+  {
+   "label": "request finished",
+   "expression": "w_seg_done && !w_two_seg && !w_load"
+  },
+  {
+   "label": "segment continues",
+   "expression": "!w_seg_done"
+  },
+  {
+   "label": "last segment finished",
+   "expression": "w_seg_done && !w_load"
+  },
+  {
+   "label": "finished and next loaded",
+   "expression": "w_seg_done && w_load"
+  }
+ ],
+ "layout": {
+  "margin": 160,
+  "fast_search": true,
+  "orientation": "lr"
+ }
+}

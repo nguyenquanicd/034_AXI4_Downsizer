@@ -1,0 +1,217 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p..........................."
+  },
+  {
+   "name": "cycle",
+   "wave": "====================|=======",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48"
+   ]
+  },
+  [
+   "S side AR",
+   {
+    "name": "i_axi_arvalid",
+    "wave": "01.0................|0......"
+   },
+   {
+    "name": "o_axi_arready",
+    "wave": "01..................|1......"
+   },
+   {
+    "name": "i_axi_araddr",
+    "wave": "x==x................|x......",
+    "data": [
+     "1000",
+     "1080"
+    ]
+   },
+   {
+    "name": "i_axi_arlen",
+    "wave": "x==x................|x......",
+    "data": [
+     "0",
+     "7"
+    ]
+   },
+   {
+    "name": "i_axi_arburst",
+    "wave": "x==x................|x......",
+    "data": [
+     "INCR",
+     "INCR"
+    ]
+   },
+   {
+    "name": "i_axi_arlock",
+    "wave": "x==x................|x......",
+    "data": [
+     "1",
+     "1"
+    ]
+   }
+  ],
+  [
+   "M side AR",
+   {
+    "name": "o_axi_arvalid",
+    "wave": "0....1.0............|0......"
+   },
+   {
+    "name": "i_axi_arready",
+    "wave": "1...................|1......"
+   },
+   {
+    "name": "o_axi_araddr",
+    "wave": "x....==x............|x......",
+    "data": [
+     "1000",
+     "1080"
+    ]
+   },
+   {
+    "name": "o_axi_arlen",
+    "wave": "x....==x............|x......",
+    "data": [
+     "3",
+     "31"
+    ]
+   },
+   {
+    "name": "o_axi_arburst",
+    "wave": "x....==x............|x......",
+    "data": [
+     "INCR",
+     "INCR"
+    ]
+   },
+   {
+    "name": "o_axi_arlock",
+    "wave": "x....==x............|x......",
+    "data": [
+     "1",
+     "0"
+    ]
+   }
+  ],
+  [
+   "M side R",
+   {
+    "name": "i_axi_rvalid",
+    "wave": "0.......1...........|1.0...."
+   },
+   {
+    "name": "o_axi_rready",
+    "wave": "01..................|1......"
+   },
+   {
+    "name": "i_axi_rdata",
+    "wave": "x.......============|==x....",
+    "data": [
+     "A0.0",
+     "A0.1",
+     "A0.2",
+     "A0.3",
+     "B0.0",
+     "B0.1",
+     "B0.2",
+     "B0.3",
+     "B1.0",
+     "B1.1",
+     "B1.2",
+     "B1.3",
+     "B7.2",
+     "B7.3"
+    ]
+   },
+   {
+    "name": "i_axi_rresp",
+    "wave": "x.......============|==x....",
+    "data": [
+     "EXOKAY",
+     "EXOKAY",
+     "EXOKAY",
+     "EXOKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY",
+     "OKAY"
+    ]
+   }
+  ],
+  [
+   "S side R",
+   {
+    "name": "o_axi_rvalid",
+    "wave": "0............10..10.|0..10.."
+   },
+   {
+    "name": "i_axi_rready",
+    "wave": "1...................|1......"
+   },
+   {
+    "name": "o_axi_rdata",
+    "wave": "x............=x..=x.|x..=x..",
+    "data": [
+     "A0",
+     "B0",
+     "B7"
+    ]
+   },
+   {
+    "name": "o_axi_rresp",
+    "wave": "x............=x..=x.|x..=x..",
+    "data": [
+     "EXOKAY",
+     "OKAY",
+     "OKAY"
+    ]
+   },
+   {
+    "name": "o_axi_rlast",
+    "wave": "0............10.....|0..10.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-013 Exclusive: 4 beats keep the lock; 32 beats clear it and answer OKAY"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Label A1.2 is slot 2 of S-side beat 1 of transaction A."
+ }
+}

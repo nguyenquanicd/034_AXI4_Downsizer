@@ -1,0 +1,145 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p........"
+  },
+  {
+   "name": "cycle",
+   "wave": "=========",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ]
+  },
+  [
+   "request in",
+   {
+    "name": "i_req_valid",
+    "wave": "1..0....."
+   },
+   {
+    "name": "o_req_ready",
+    "wave": "1........"
+   },
+   {
+    "name": "i_req_addr",
+    "wave": "===x.....",
+    "data": [
+     "1000",
+     "1080",
+     "1004"
+    ]
+   },
+   {
+    "name": "i_req_len",
+    "wave": "===x.....",
+    "data": [
+     "0",
+     "7",
+     "0"
+    ]
+   },
+   {
+    "name": "i_req_size",
+    "wave": "=.=x.....",
+    "data": [
+     "4",
+     "2"
+    ]
+   },
+   {
+    "name": "i_req_burst",
+    "wave": "=..x.....",
+    "data": [
+     "INCR"
+    ]
+   },
+   {
+    "name": "i_req_lock",
+    "wave": "=..x.....",
+    "data": [
+     "1"
+    ]
+   }
+  ],
+  [
+   "state",
+   {
+    "name": "reg_dec_valid",
+    "wave": "01..0...."
+   },
+   {
+    "name": "reg_fsm_split_current_state",
+    "wave": "=.=..=...",
+    "data": [
+     "IDLE",
+     "SEG0",
+     "IDLE"
+    ]
+   }
+  ],
+  [
+   "burst out",
+   {
+    "name": "o_bst_valid",
+    "wave": "0.1..0..."
+   },
+   {
+    "name": "i_bst_ready",
+    "wave": "1........"
+   },
+   {
+    "name": "o_bst_addr",
+    "wave": "x.===x...",
+    "data": [
+     "1000",
+     "1080",
+     "1004"
+    ]
+   },
+   {
+    "name": "o_bst_len",
+    "wave": "x.===x...",
+    "data": [
+     "3",
+     "31",
+     "0"
+    ]
+   },
+   {
+    "name": "o_bst_burst",
+    "wave": "x.=..x...",
+    "data": [
+     "INCR"
+    ]
+   },
+   {
+    "name": "o_bst_lock",
+    "wave": "x.===x...",
+    "data": [
+     "1",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "name": "o_bst_last",
+    "wave": "0.1..0..."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03 Lock kept (4 beats), lock cleared (32 beats), pass-through with lock"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."
+ }
+}

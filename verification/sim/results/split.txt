@@ -1,0 +1,6 @@
+split_axi4_def PASS
+TEST-020 PASS S=128 M=32 longest burst=256: 2873 requests, 5704 bursts, 0 failures, stall checks 1944
+COV-002 fsm tb_dns_split.u_dut.u_chk I>I=172 I>0=183 0>0=7290 0>I=180 0>1=74 1>1=30 1>I=3 1>0=71
+split_axi3_max PASS
+TEST-020 PASS S=1024 M=8 longest burst=16: 17208 requests, 594439 bursts, 0 failures, stall checks 198373
+COV-002 fsm tb_dns_split.u_dut.u_chk I>I=71 I>0=62 0>0=782344 0>I=61 0>1=498 1>1=9411 1>I=1 1>0=497

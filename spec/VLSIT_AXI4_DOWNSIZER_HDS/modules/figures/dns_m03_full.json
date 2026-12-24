@@ -1,0 +1,97 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p........................."
+  },
+  {
+   "name": "cycle",
+   "wave": "==========================",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25"
+   ]
+  },
+  [
+   "S side AR",
+   {
+    "name": "i_axi_arvalid",
+    "wave": "01.....................0.."
+   },
+   {
+    "name": "o_axi_arready",
+    "wave": "01..0.......10..10....10.."
+   }
+  ],
+  [
+   "AR stage",
+   {
+    "name": "reg_ar_valid",
+    "wave": "0.1......................."
+   },
+   {
+    "name": "w_ar_go",
+    "wave": "0.1.0.......10..10....10.."
+   },
+   {
+    "name": "reg_rd_cnt",
+    "wave": "=..==.......==..==....==..",
+    "data": [
+     "0",
+     "1",
+     "2",
+     "1",
+     "2",
+     "1",
+     "2",
+     "1",
+     "2",
+     "1",
+     "2",
+     "1"
+    ]
+   }
+  ],
+  [
+   "word register",
+   {
+    "name": "reg_word_full",
+    "wave": "0...........10..10....10.."
+   },
+   {
+    "name": "full & reg_word_last",
+    "wave": "0...........10..10....10.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03 Read depth 2: the queue is full and the AR stage holds the next request"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."
+ }
+}

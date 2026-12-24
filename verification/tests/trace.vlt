@@ -1,0 +1,5 @@
+`verilator_config
+// The dumps hold the ports and signals of the design, not the tables of the testbench.
+tracing_off -file "*tb_dns.sv"
+tracing_off -file "*dns_axi_chk.sv"
+tracing_off -file "*dns_bind_chk.sv"

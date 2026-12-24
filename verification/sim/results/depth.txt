@@ -1,0 +1,9 @@
+Combinational depth, cells with at most four data inputs (yosys + ABC, map -D for minimum depth), complete netlist
+== d4
+flops 1708 cells 3761 | reg-to-reg max 8 | all 8
+reg-to-reg histogram [(8, 347), (7, 398), (6, 324), (5, 11), (4, 241), (3, 239)]
+== d3
+flops 1920 cells 5097 | reg-to-reg max 8 | all 8
+reg-to-reg histogram [(8, 547), (7, 381), (6, 457), (5, 65), (4, 110), (3, 179)]
+== d3max
+flops 10412 cells 28477 | reg-to-reg max 9 | all 9

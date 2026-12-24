@@ -1,0 +1,124 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m06_block_diagram.drawio",
+  "table_suffix": "M_VLSIT_DNS_SLICE",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 110,
+    "margin": 40,
+    "block_h": 80
+  },
+  "top": {
+    "frame_label": [
+      "u_slice",
+      "(m_vlsit_dns_slice)"
+    ],
+    "block_label": [
+      "u_slice",
+      "(m_vlsit_dns_slice)"
+    ],
+    "block_row": [
+      "u_slice (m_vlsit_dns_slice)",
+      "Optional register slice.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "u_slice (m_vlsit_dns_slice) frame",
+    "Optional register slice.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "UP",
+    "DN"
+  ],
+  "blocks": [
+    {
+      "key": "IC",
+      "label": [
+        "Input control",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 0,
+      "row_name": "Input control (function)",
+      "function": "Makes the registered ready and writes the skid register when the output is blocked.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "OR",
+      "label": [
+        "Output register",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 1,
+      "row_name": "Output register (function)",
+      "function": "Holds the beat that is offered to the receiver.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "LOAD",
+      "src": "IC",
+      "src_side": "R",
+      "dst": "OR",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "UP",
+      "block": "IC",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "UP",
+        "input"
+      ]
+    },
+    {
+      "id": "DN",
+      "block": "OR",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "DN",
+        "output"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "LOAD",
+      "name": "Beat for the output register",
+      "category": "custom",
+      "active": "Input control -> Output register",
+      "signals": "w_up_fire, w_dn_free, reg_skid_valid, reg_skid_data"
+    },
+    {
+      "id": "UP",
+      "name": "Input beat",
+      "category": "custom",
+      "active": "parent -> u_slice",
+      "signals": "i_up_valid, o_up_ready, i_up_data"
+    },
+    {
+      "id": "DN",
+      "name": "Output beat",
+      "category": "custom",
+      "active": "u_slice -> parent",
+      "signals": "o_dn_valid, i_dn_ready, o_dn_data"
+    }
+  ],
+  "legend_note": "Solid block: module instance. Dashed block: function written in the RTL of the framed module.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

@@ -1,0 +1,86 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p............"
+  },
+  {
+   "name": "cycle",
+   "wave": "=============",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ]
+  },
+  [
+   "in",
+   {
+    "name": "i_up_valid",
+    "wave": "01........0.."
+   },
+   {
+    "name": "o_up_ready",
+    "wave": "01...0..1...."
+   },
+   {
+    "name": "i_up_data",
+    "wave": "x=====...=x..",
+    "data": [
+     "D0",
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5"
+    ]
+   }
+  ],
+  [
+   "state",
+   {
+    "name": "reg_skid_valid",
+    "wave": "0....1..0...."
+   }
+  ],
+  [
+   "out",
+   {
+    "name": "o_dn_valid",
+    "wave": "0.1........0."
+   },
+   {
+    "name": "i_dn_ready",
+    "wave": "1...0..1....."
+   },
+   {
+    "name": "o_dn_data",
+    "wave": "x.===...===x.",
+    "data": [
+     "D0",
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01 Slice on: full rate, then a stall fills the skid register"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."
+ }
+}

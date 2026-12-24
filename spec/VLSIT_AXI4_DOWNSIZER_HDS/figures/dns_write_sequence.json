@@ -1,0 +1,68 @@
+{
+ "title": "Write of 65 beats of 16 bytes, S 128 bit, M 32 bit",
+ "out_name": "dns_write_sequence.drawio",
+ "participants": [
+  {
+   "id": "MG",
+   "label": "Manager"
+  },
+  {
+   "id": "DN",
+   "label": "Downsizer"
+  },
+  {
+   "id": "SB",
+   "label": "Subordinate"
+  }
+ ],
+ "messages": [
+  {
+   "src": "MG",
+   "dst": "DN",
+   "text": "AW, 65 beats"
+  },
+  {
+   "src": "DN",
+   "dst": "SB",
+   "text": "AW, 256 beats"
+  },
+  {
+   "src": "DN",
+   "dst": "SB",
+   "text": "AW, 4 beats"
+  },
+  {
+   "src": "MG",
+   "dst": "DN",
+   "text": "W, 65 wide beats"
+  },
+  {
+   "src": "DN",
+   "dst": "SB",
+   "text": "W, 256 beats, WLAST"
+  },
+  {
+   "src": "SB",
+   "dst": "DN",
+   "text": "B of burst 1",
+   "kind": "reply"
+  },
+  {
+   "src": "DN",
+   "dst": "SB",
+   "text": "W, 4 beats, WLAST"
+  },
+  {
+   "src": "SB",
+   "dst": "DN",
+   "text": "B of burst 2",
+   "kind": "reply"
+  },
+  {
+   "src": "DN",
+   "dst": "MG",
+   "text": "one merged B",
+   "kind": "reply"
+  }
+ ]
+}

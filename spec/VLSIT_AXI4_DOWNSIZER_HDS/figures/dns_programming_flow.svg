@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2080" viewBox="150 80 900 2080" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="150" y="80" width="900" height="2080" fill="#FFFFFF"/>
+<rect x="330" y="110" width="140" height="60" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="147" text-anchor="middle">Start</text>
+<rect x="240" y="270" width="320" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="305" text-anchor="middle">S01 [M]</text>
+<text x="400" y="327" text-anchor="middle">Choose the top module and the</text>
+<text x="400" y="349" text-anchor="middle">parameters</text>
+<rect x="260" y="470" width="280" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="505" text-anchor="middle">S02 [M]</text>
+<text x="400" y="527" text-anchor="middle">Assert the reset with the</text>
+<text x="400" y="549" text-anchor="middle">clock running</text>
+<rect x="240" y="670" width="320" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="705" text-anchor="middle">S03 [M]</text>
+<text x="400" y="727" text-anchor="middle">Release the reset for the IP</text>
+<text x="400" y="749" text-anchor="middle">and both neighbours</text>
+<rect x="250" y="870" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="896" text-anchor="middle">S04 [M]</text>
+<text x="400" y="918" text-anchor="middle">Issue a request on AW or AR</text>
+<polygon points="400,1020 540,1080 400,1140 260,1080" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1076" text-anchor="middle">S05 [M]</text>
+<text x="400" y="1098" text-anchor="middle">Write request?</text>
+<rect x="260" y="1250" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1276" text-anchor="middle">S06 [O]</text>
+<text x="400" y="1298" text-anchor="middle">Send all write beats on W</text>
+<rect x="270" y="1410" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1436" text-anchor="middle">S07 [O]</text>
+<text x="400" y="1458" text-anchor="middle">Take one response on B</text>
+<rect x="740" y="1250" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="880" y="1276" text-anchor="middle">S08 [O]</text>
+<text x="880" y="1298" text-anchor="middle">Take all read beats on R</text>
+<polygon points="400,1570 590,1660 400,1750 210,1660" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1645" text-anchor="middle">S09 [M]</text>
+<text x="400" y="1667" text-anchor="middle">Response is SLVERR or</text>
+<text x="400" y="1689" text-anchor="middle">DECERR?</text>
+<rect x="270" y="1850" width="260" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1885" text-anchor="middle">S10 [O]</text>
+<text x="400" y="1907" text-anchor="middle">Handle the error in the</text>
+<text x="400" y="1929" text-anchor="middle">manager</text>
+<rect x="330" y="2050" width="140" height="60" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="2087" text-anchor="middle">End</text>
+<text x="427" y="1168" text-anchor="middle">yes</text>
+<text x="564" y="1068" text-anchor="middle">no</text>
+<text x="427" y="1778" text-anchor="middle">yes</text>
+<text x="614" y="1648" text-anchor="middle">no</text>
+<path d="M 400 170 L 400 270" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,270 394,258 406,258" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 370 L 400 470" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,470 394,458 406,458" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 570 L 400 670" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,670 394,658 406,658" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 770 L 400 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,870 394,858 406,858" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 930 L 400 1020" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1020 394,1008 406,1008" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1140 L 400 1250" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1250 394,1238 406,1238" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 540 1080 L 880 1080 L 880 1250" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="880,1250 874,1238 886,1238" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1310 L 400 1410" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1410 394,1398 406,1398" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1470 L 400 1570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1570 394,1558 406,1558" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 880 1310 L 880 2130 L 180 2130 L 180 1660 L 210 1660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="210,1660 198,1666 198,1654" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1750 L 400 1850" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1850 394,1838 406,1838" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 590 1660 L 610 1660 L 610 2020 L 440 2020 L 440 2050" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="440,2050 434,2038 446,2038" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1950 L 400 2050" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,2050 394,2038 406,2038" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

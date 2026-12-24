@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="280" viewBox="430 370 830 280" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="430" y="370" width="830" height="280" fill="#FFFFFF"/>
+<rect x="580" y="400" width="520" height="220" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="620" y="500" width="160" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Input control</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="880" y="500" width="180" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="970" y="536" text-anchor="middle">Output register</text>
+<text x="970" y="558" text-anchor="middle">(function)</text>
+<text x="820" y="526" text-anchor="middle">LOAD</text>
+<text x="495" y="536" text-anchor="middle">UP</text>
+<text x="495" y="558" text-anchor="middle">input</text>
+<text x="1190" y="536" text-anchor="middle">DN</text>
+<text x="1190" y="558" text-anchor="middle">output</text>
+<text x="1078" y="441" text-anchor="end">u_slice</text>
+<text x="1078" y="463" text-anchor="end">(m_vlsit_dns_slice)</text>
+<path d="M 530 540 L 620 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="620,540 608,546 608,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1060 540 L 1150 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1150,540 1138,546 1138,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 780 540 L 880 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="880,540 868,546 868,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

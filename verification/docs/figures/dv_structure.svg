@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1870" height="620" viewBox="360 380 1870 620" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="360" y="380" width="1870" height="620" fill="#FFFFFF"/>
+<rect x="530" y="410" width="1670" height="560" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="1860" y="690" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="2010" y="716" text-anchor="middle">u_dut</text>
+<text x="2010" y="738" text-anchor="middle">(m_vlsit_axi4/3_downsizer)</text>
+<rect x="1940" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="2010" y="536" text-anchor="middle">dns_bind_chk</text>
+<text x="2010" y="558" text-anchor="middle">(function)</text>
+<rect x="1940" y="870" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="2010" y="896" text-anchor="middle">dns_axi_chk</text>
+<text x="2010" y="918" text-anchor="middle">(function)</text>
+<rect x="570" y="690" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="716" text-anchor="middle">run_mutants</text>
+<text x="700" y="738" text-anchor="middle">(tests/run_mutants.py)</text>
+<rect x="1040" y="690" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1140" y="716" text-anchor="middle">run_sim</text>
+<text x="1140" y="738" text-anchor="middle">(tests/run_sim.py)</text>
+<rect x="1010" y="510" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1140" y="536" text-anchor="middle">tb_dns_split</text>
+<text x="1140" y="558" text-anchor="middle">(tests/tb_dns_split.sv)</text>
+<rect x="1000" y="870" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1140" y="896" text-anchor="middle">tb_dns_replay</text>
+<text x="1140" y="918" text-anchor="middle">(tests/tb_dns_replay.sv)</text>
+<rect x="610" y="870" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="896" text-anchor="middle">dns_cycle_model</text>
+<text x="700" y="918" text-anchor="middle">(function)</text>
+<rect x="1480" y="690" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1570" y="716" text-anchor="middle">tb_dns</text>
+<text x="1570" y="738" text-anchor="middle">(env/tb_dns.sv)</text>
+<rect x="1450" y="510" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1570" y="536" text-anchor="middle">dns_tests</text>
+<text x="1570" y="558" text-anchor="middle">(tests/dns_tests.svh)</text>
+<rect x="1500" y="870" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1570" y="896" text-anchor="middle">dns_ref_pkg</text>
+<text x="1570" y="918" text-anchor="middle">(function)</text>
+<text x="435" y="716" text-anchor="middle">CMD</text>
+<text x="435" y="738" text-anchor="middle">command</text>
+<text x="2178" y="451" text-anchor="end">verification</text>
+<text x="2178" y="473" text-anchor="end">(tests/run_sim.py)</text>
+<text x="855" y="706" text-anchor="middle">MUT</text>
+<text x="1280" y="706" text-anchor="middle">RUN1</text>
+<text x="1178" y="602" text-anchor="middle">RUN2</text>
+<text x="1178" y="782" text-anchor="middle">RUN3</text>
+<text x="815" y="886" text-anchor="middle">VEC</text>
+<text x="1603" y="602" text-anchor="middle">INC</text>
+<text x="1603" y="782" text-anchor="middle">PKG</text>
+<text x="1700" y="706" text-anchor="middle">INST</text>
+<text x="2048" y="602" text-anchor="middle">BIND</text>
+<text x="2048" y="782" text-anchor="middle">PINS</text>
+<path d="M 480 720 L 570 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="570,720 558,726 558,714" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 830 720 L 1040 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1040,720 1028,726 1028,714" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1240 720 L 1480 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1480,720 1468,726 1468,714" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1140 690 L 1140 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1140,570 1146,582 1134,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1140 750 L 1140 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1140,870 1134,858 1146,858" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 900 L 1000 900" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,900 988,906 988,894" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1570 570 L 1570 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1570,690 1564,678 1576,678" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1570 870 L 1570 750" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1570,750 1576,762 1564,762" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1660 720 L 1860 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1860,720 1848,726 1848,714" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2010 690 L 2010 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2010,570 2016,582 2004,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2010 750 L 2010 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2010,870 2004,858 2016,858" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

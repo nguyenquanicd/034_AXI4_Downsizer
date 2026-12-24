@@ -1,0 +1,311 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "dv_env.drawio",
+  "table_suffix": "DV_ENV",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 120,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "tb_dns",
+      "(env/tb_dns.sv)"
+    ],
+    "block_label": [
+      "tb_dns",
+      "(env/tb_dns.sv)"
+    ],
+    "block_row": [
+      "tb_dns (env/tb_dns.sv)",
+      "Simulation environment of one configuration of the IP.",
+      "Section 14.2"
+    ]
+  },
+  "frame_row": [
+    "tb_dns (env/tb_dns.sv) frame",
+    "Simulation environment of one configuration of the IP.",
+    "Section 14.2"
+  ],
+  "frame_interfaces": [
+    "SEED"
+  ],
+  "blocks": [
+    {
+      "key": "T",
+      "label": [
+        "dns_tests",
+        "(tests/dns_tests.svh)"
+      ],
+      "width": 240,
+      "row": 1,
+      "col": 0,
+      "row_name": "dns_tests (tests/dns_tests.svh)",
+      "function": "Testcases TEST-001 to TEST-019. Each builds a list of requests and sets the stall and error knobs.",
+      "source": "Section 5"
+    },
+    {
+      "key": "M",
+      "label": [
+        "drv_s",
+        "(manager model)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 1,
+      "row_name": "drv_s (manager model)",
+      "function": "Drives the wide side with the requests of the test.",
+      "source": "Section 5"
+    },
+    {
+      "key": "U",
+      "label": [
+        "u_dut",
+        "(m_vlsit_axi4/3_downsizer)"
+      ],
+      "width": 300,
+      "row": 1,
+      "col": 2,
+      "row_name": "u_dut (m_vlsit_axi4/3_downsizer)",
+      "function": "Design under test, one instance.",
+      "source": "Section 5"
+    },
+    {
+      "key": "S",
+      "label": [
+        "drv_m",
+        "(subordinate model)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 3,
+      "row_name": "drv_m (subordinate model)",
+      "function": "Answers on the narrow side with a byte memory, stalls and errors.",
+      "source": "Section 5"
+    },
+    {
+      "key": "CS",
+      "label": [
+        "dns_axi_chk (S side)",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 1,
+      "row_name": "dns_axi_chk (S side) (function)",
+      "function": "35 protocol assertions on the wide side.",
+      "source": "Section 5",
+      "block_type": "function"
+    },
+    {
+      "key": "BC",
+      "label": [
+        "dns_bind_chk",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 2,
+      "row_name": "dns_bind_chk (function)",
+      "function": "Checks of the slot range, the queues and the FSM.",
+      "source": "Section 5",
+      "block_type": "function"
+    },
+    {
+      "key": "CM",
+      "label": [
+        "dns_axi_chk (M side)",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 3,
+      "row_name": "dns_axi_chk (M side) (function)",
+      "function": "35 protocol assertions on the narrow side.",
+      "source": "Section 5",
+      "block_type": "function"
+    },
+    {
+      "key": "R",
+      "label": [
+        "dns_ref_pkg",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 1,
+      "row_name": "dns_ref_pkg (function)",
+      "function": "Expected bursts, slots and merged responses, from the specification.",
+      "source": "Section 5",
+      "block_type": "function"
+    },
+    {
+      "key": "B",
+      "label": [
+        "mon_addr, mon_w, mon_b, mon_r",
+        "(function)"
+      ],
+      "width": 320,
+      "row": 2,
+      "col": 2,
+      "row_name": "mon_addr, mon_w, mon_b, mon_r (function)",
+      "function": "Compares every handshake of both sides with the expected items.",
+      "source": "Section 5",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CALL",
+      "src": "T",
+      "src_side": "R",
+      "dst": "M",
+      "dst_side": "L"
+    },
+    {
+      "id": "SAXI",
+      "src": "M",
+      "src_side": "R",
+      "dst": "U",
+      "dst_side": "L"
+    },
+    {
+      "id": "MAXI",
+      "src": "U",
+      "src_side": "R",
+      "dst": "S",
+      "dst_side": "L"
+    },
+    {
+      "id": "SOBS",
+      "src": "M",
+      "src_side": "T",
+      "dst": "CS",
+      "dst_side": "B"
+    },
+    {
+      "id": "MOBS",
+      "src": "S",
+      "src_side": "T",
+      "dst": "CM",
+      "dst_side": "B"
+    },
+    {
+      "id": "INT",
+      "src": "U",
+      "src_side": "T",
+      "dst": "BC",
+      "dst_side": "B"
+    },
+    {
+      "id": "OBS",
+      "src": "U",
+      "src_side": "B",
+      "dst": "B",
+      "dst_side": "T"
+    },
+    {
+      "id": "REQ",
+      "src": "M",
+      "src_side": "B",
+      "dst": "R",
+      "dst_side": "T"
+    },
+    {
+      "id": "EXP",
+      "src": "R",
+      "src_side": "R",
+      "dst": "B",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "SEED",
+      "block": "T",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SEED",
+        "seed, test"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CALL",
+      "name": "Requests and knobs",
+      "category": "custom",
+      "active": "dns_tests -> drv_s",
+      "signals": "add, add2, add_rnd, knobs, batch_begin, batch_end"
+    },
+    {
+      "id": "SAXI",
+      "name": "Wide AXI interface",
+      "category": "AXI4 or AXI3",
+      "active": "drv_s -> u_dut",
+      "signals": "AW, W, B, AR, R: valid, ready and payload"
+    },
+    {
+      "id": "MAXI",
+      "name": "Narrow AXI interface",
+      "category": "AXI4 or AXI3",
+      "active": "u_dut -> drv_m",
+      "signals": "AW, W, B, AR, R: valid, ready and payload"
+    },
+    {
+      "id": "SOBS",
+      "name": "Observed wide side",
+      "category": "AXI4 or AXI3",
+      "active": "passive",
+      "signals": "AW, W, B, AR, R: valid, ready and payload"
+    },
+    {
+      "id": "MOBS",
+      "name": "Observed narrow side",
+      "category": "AXI4 or AXI3",
+      "active": "passive",
+      "signals": "AW, W, B, AR, R: valid, ready and payload"
+    },
+    {
+      "id": "INT",
+      "name": "Internal signals",
+      "category": "custom",
+      "active": "bind",
+      "signals": "queue push, pop, full, empty; slots; FSM state"
+    },
+    {
+      "id": "OBS",
+      "name": "Handshakes of both sides",
+      "category": "AXI4 or AXI3",
+      "active": "passive",
+      "signals": "AW, W, B, AR, R: valid, ready and payload"
+    },
+    {
+      "id": "REQ",
+      "name": "Accepted requests",
+      "category": "custom",
+      "active": "drv_s -> dns_ref_pkg",
+      "signals": "address, length, size, burst, lock"
+    },
+    {
+      "id": "EXP",
+      "name": "Expected items",
+      "category": "custom",
+      "active": "dns_ref_pkg -> scoreboard",
+      "signals": "exp_bursts, slots, bytes, merged responses"
+    },
+    {
+      "id": "SEED",
+      "name": "Plusargs",
+      "category": "custom",
+      "active": "run_sim.py -> tb_dns",
+      "signals": "+SEED, +TEST, +VCD, +VCDCYC, +NTX"
+    }
+  ],
+  "legend_note": "Solid block: active, drives signals or starts a run. Dashed block: passive, only observes or computes expected values. The checker dns_bind_chk reads signals inside the design. Arrows show the direction of the data or of the call.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

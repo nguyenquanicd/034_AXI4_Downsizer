@@ -1,0 +1,345 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m02_block_diagram.drawio",
+  "table_suffix": "M_VLSIT_DNS_WR_LANE",
+  "layout": {
+    "gap_h": 150,
+    "gap_v": 110,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_lane",
+      "(m_vlsit_dns_wr_lane)"
+    ],
+    "block_label": [
+      "u_lane",
+      "(m_vlsit_dns_wr_lane)"
+    ],
+    "block_row": [
+      "u_lane (m_vlsit_dns_wr_lane)",
+      "State of one write ID.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "u_lane (m_vlsit_dns_wr_lane) frame",
+    "State of one write ID.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "REQ",
+    "BEAT",
+    "BCNT",
+    "BST",
+    "RSP"
+  ],
+  "blocks": [
+    {
+      "key": "TC",
+      "label": [
+        "Lane control",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 0,
+      "row_name": "Lane control (function)",
+      "function": "Counts the transactions of the lane and stores their ID. It accepts a request when the count is below the depth.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SP",
+      "label": [
+        "u_split",
+        "(m_vlsit_dns_burst_split)"
+      ],
+      "width": 280,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_split (m_vlsit_dns_burst_split)",
+      "function": "Makes the bursts of the narrow side.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "PC",
+      "label": [
+        "Push control",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 2,
+      "row_name": "Push control (function)",
+      "function": "Writes the length and the last flag of a burst once, when the burst is first offered.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "BA",
+      "label": [
+        "u_beat",
+        "(m_vlsit_dns_beat_addr)"
+      ],
+      "width": 260,
+      "row": 0,
+      "col": 0,
+      "row_name": "u_beat (m_vlsit_dns_beat_addr)",
+      "function": "Gives the first and last slot of each wide beat from a queue of accepted requests.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "LF",
+      "label": [
+        "u_len_fifo",
+        "(m_vlsit_sfifo_1clk)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 2,
+      "row_name": "u_len_fifo (m_vlsit_sfifo_1clk)",
+      "function": "Queue of burst lengths.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "BC",
+      "label": [
+        "Beat counter",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 1,
+      "row_name": "Beat counter (function)",
+      "function": "Counts the narrow beats of the current burst and marks the last one.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "RF",
+      "label": [
+        "u_resp_fifo",
+        "(m_vlsit_sfifo_1clk)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 2,
+      "row_name": "u_resp_fifo (m_vlsit_sfifo_1clk)",
+      "function": "Queue with one last flag for each burst that waits for its response.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "RM",
+      "label": [
+        "Response merge",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 1,
+      "row_name": "Response merge (function)",
+      "function": "Merges the responses of one request and clears the merged value after the last.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "ACC",
+      "src": "TC",
+      "src_side": "R",
+      "dst": "SP",
+      "dst_side": "L"
+    },
+    {
+      "id": "ATT",
+      "src": "TC",
+      "src_side": "T",
+      "dst": "BA",
+      "dst_side": "B"
+    },
+    {
+      "id": "BPU",
+      "src": "SP",
+      "src_side": "R",
+      "dst": "PC",
+      "dst_side": "L"
+    },
+    {
+      "id": "LPU",
+      "src": "PC",
+      "src_side": "T",
+      "dst": "LF",
+      "dst_side": "B"
+    },
+    {
+      "id": "RPU",
+      "src": "PC",
+      "src_side": "B",
+      "dst": "RF",
+      "dst_side": "T"
+    },
+    {
+      "id": "LEN",
+      "src": "LF",
+      "src_side": "L",
+      "dst": "BC",
+      "dst_side": "R"
+    },
+    {
+      "id": "RLS",
+      "src": "RF",
+      "src_side": "L",
+      "dst": "RM",
+      "dst_side": "R"
+    }
+  ],
+  "externals": [
+    {
+      "id": "REQ",
+      "block": "TC",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "REQ",
+        "request"
+      ]
+    },
+    {
+      "id": "BEAT",
+      "block": "BA",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "BEAT",
+        "slots"
+      ]
+    },
+    {
+      "id": "BCNT",
+      "block": "BC",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "BCNT",
+        "beat count"
+      ]
+    },
+    {
+      "id": "BST",
+      "block": "PC",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "BST",
+        "burst"
+      ]
+    },
+    {
+      "id": "RSP",
+      "block": "RM",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "RSP",
+        "response"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "ACC",
+      "name": "Accepted request",
+      "category": "custom",
+      "active": "Lane control -> u_split",
+      "signals": "w_req_fire, w_split_ready, i_req fields"
+    },
+    {
+      "id": "ATT",
+      "name": "Attributes of the accepted request",
+      "category": "custom",
+      "active": "Lane control -> u_beat",
+      "signals": "w_req_fire, i_req_addr low bits, i_req_len, i_req_size, i_req_burst"
+    },
+    {
+      "id": "BPU",
+      "name": "Burst before the push rule",
+      "category": "custom",
+      "active": "u_split -> Push control",
+      "signals": "w_split_valid, i_bst_ready, burst fields, w_split_last"
+    },
+    {
+      "id": "LPU",
+      "name": "Length push",
+      "category": "custom",
+      "active": "Push control -> u_len_fifo",
+      "signals": "w_len_push, o_bst_len, w_len_full"
+    },
+    {
+      "id": "RPU",
+      "name": "Last-flag push",
+      "category": "custom",
+      "active": "Push control -> u_resp_fifo",
+      "signals": "w_len_push, w_split_last, w_resp_full"
+    },
+    {
+      "id": "LEN",
+      "name": "Length of the next burst",
+      "category": "custom",
+      "active": "u_len_fifo -> Beat counter",
+      "signals": "w_len_head, w_len_empty, w_len_cnt"
+    },
+    {
+      "id": "RLS",
+      "name": "Last flag of the oldest burst",
+      "category": "custom",
+      "active": "u_resp_fifo -> Response merge",
+      "signals": "w_resp_head, w_resp_empty"
+    },
+    {
+      "id": "REQ",
+      "name": "Request",
+      "category": "custom",
+      "active": "u_wr_path -> lane",
+      "signals": "i_req_valid, o_req_ready, request fields, o_lane_id, o_lane_busy"
+    },
+    {
+      "id": "BEAT",
+      "name": "Slots of the next wide beat",
+      "category": "custom",
+      "active": "lane -> u_wr_path",
+      "signals": "o_ent_valid, o_ent_more, o_slot_first, o_slot_last, i_beat_nxt"
+    },
+    {
+      "id": "BCNT",
+      "name": "Beat count of the current burst",
+      "category": "custom",
+      "active": "lane -> u_wr_path",
+      "signals": "o_beat_ok, o_beat_last, i_beat_fire"
+    },
+    {
+      "id": "BST",
+      "name": "M-side burst",
+      "category": "custom",
+      "active": "lane -> u_wr_path",
+      "signals": "o_bst_valid, i_bst_ready, i_bst_open, i_bst_hidden, burst fields"
+    },
+    {
+      "id": "RSP",
+      "name": "Response",
+      "category": "custom",
+      "active": "u_wr_path -> lane",
+      "signals": "i_resp_valid, i_resp_code, o_resp_last, o_resp_code"
+    }
+  ],
+  "legend_note": "Solid block: module instance. Dashed block: function written in the RTL of the framed module.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

@@ -1,0 +1,95 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p....."
+  },
+  {
+   "name": "cycle",
+   "wave": "======",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  [
+   "entry",
+   {
+    "name": "o_ent_valid",
+    "wave": "1..0.."
+   },
+   {
+    "name": "w_ent_addr",
+    "wave": "=..x..",
+    "data": [
+     "C"
+    ]
+   },
+   {
+    "name": "w_ent_size",
+    "wave": "=..x..",
+    "data": [
+     "3"
+    ]
+   },
+   {
+    "name": "w_ent_burst",
+    "wave": "=..x..",
+    "data": [
+     "FIXED"
+    ]
+   }
+  ],
+  [
+   "beat",
+   {
+    "name": "i_beat_nxt",
+    "wave": "1..0.."
+   },
+   {
+    "name": "w_beat_addr",
+    "wave": "=..x..",
+    "data": [
+     "C"
+    ]
+   },
+   {
+    "name": "reg_beat_cnt",
+    "wave": "===x..",
+    "data": [
+     "0",
+     "1",
+     "2"
+    ]
+   },
+   {
+    "name": "o_slot_first",
+    "wave": "=..x..",
+    "data": [
+     "3"
+    ]
+   },
+   {
+    "name": "o_slot_last",
+    "wave": "=..x..",
+    "data": [
+     "3"
+    ]
+   },
+   {
+    "name": "o_beat_last",
+    "wave": "0.10.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03 FIXED, 3 beats of 8 bytes at offset 0xC"
+ },
+ "foot": {
+  "text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."
+ }
+}

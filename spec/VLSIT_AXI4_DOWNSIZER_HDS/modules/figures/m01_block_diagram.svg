@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1790" height="600" viewBox="370 380 1790 600" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="370" y="380" width="1790" height="600" fill="#FFFFFF"/>
+<rect x="550" y="410" width="1430" height="540" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="640" y="680" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="706" text-anchor="middle">AW stage</text>
+<text x="700" y="728" text-anchor="middle">(function)</text>
+<rect x="1020" y="850" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1080" y="876" text-anchor="middle">W stages</text>
+<text x="1080" y="898" text-anchor="middle">(function)</text>
+<rect x="1020" y="510" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1080" y="536" text-anchor="middle">B routing</text>
+<text x="1080" y="558" text-anchor="middle">(function)</text>
+<rect x="960" y="680" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1080" y="706" text-anchor="middle">gen_lane[n].u_lane</text>
+<text x="1080" y="728" text-anchor="middle">(m_vlsit_dns_wr_lane)</text>
+<rect x="1400" y="680" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1460" y="706" text-anchor="middle">AW select</text>
+<text x="1460" y="728" text-anchor="middle">(function)</text>
+<rect x="1720" y="680" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1830" y="706" text-anchor="middle">u_aw_slice</text>
+<text x="1830" y="728" text-anchor="middle">(m_vlsit_dns_slice)</text>
+<rect x="1350" y="850" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1460" y="876" text-anchor="middle">u_w_slice</text>
+<text x="1460" y="898" text-anchor="middle">(m_vlsit_dns_slice)</text>
+<rect x="590" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">u_b_slice</text>
+<text x="700" y="558" text-anchor="middle">(m_vlsit_dns_slice)</text>
+<text x="450" y="706" text-anchor="middle">SAW</text>
+<text x="450" y="728" text-anchor="middle">AW (sub)</text>
+<text x="2075" y="536" text-anchor="middle">MB</text>
+<text x="2075" y="558" text-anchor="middle">B (mgr)</text>
+<text x="2080" y="706" text-anchor="middle">MAW</text>
+<text x="2080" y="728" text-anchor="middle">AW (mgr)</text>
+<text x="455" y="536" text-anchor="middle">SB</text>
+<text x="455" y="558" text-anchor="middle">B (sub)</text>
+<text x="2075" y="876" text-anchor="middle">MW</text>
+<text x="2075" y="898" text-anchor="middle">W (mgr)</text>
+<text x="455" y="876" text-anchor="middle">SW</text>
+<text x="455" y="898" text-anchor="middle">W (sub)</text>
+<text x="1958" y="451" text-anchor="end">u_wr_path</text>
+<text x="1958" y="473" text-anchor="end">(m_vlsit_dns_wr_path)</text>
+<text x="785" y="696" text-anchor="middle">REQ</text>
+<text x="1118" y="772" text-anchor="middle">BEAT</text>
+<text x="1225" y="696" text-anchor="middle">BST</text>
+<text x="1545" y="696" text-anchor="middle">AWU</text>
+<text x="1165" y="866" text-anchor="middle">WUP</text>
+<text x="1113" y="602" text-anchor="middle">RSP</text>
+<text x="835" y="526" text-anchor="middle">BUP</text>
+<path d="M 500 710 L 640 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="640,710 628,716 628,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2030 540 L 1140 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1140,540 1152,534 1152,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1940 710 L 2030 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2030,710 2018,716 2018,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 590 540 L 500 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="500,540 512,534 512,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1570 880 L 2030 880" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2030,880 2018,886 2018,874" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 880 L 1020 880" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1020,880 1008,886 1008,874" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 760 710 L 960 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="960,710 948,716 948,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 740 L 1080 850" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1080,850 1074,838 1086,838" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1200 710 L 1400 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1400,710 1388,716 1388,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1520 710 L 1720 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1720,710 1708,716 1708,704" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1140 880 L 1350 880" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1350,880 1338,886 1338,874" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 570 L 1080 680" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1080,680 1074,668 1086,668" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1020 540 L 810 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="810,540 822,534 822,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

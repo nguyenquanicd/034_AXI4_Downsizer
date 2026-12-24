@@ -1,0 +1,194 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m04_block_diagram.drawio",
+  "table_suffix": "M_VLSIT_DNS_BURST_SPLIT",
+  "layout": {
+    "gap_h": 150,
+    "gap_v": 110,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_split",
+      "(m_vlsit_dns_burst_split)"
+    ],
+    "block_label": [
+      "u_split",
+      "(m_vlsit_dns_burst_split)"
+    ],
+    "block_row": [
+      "u_split (m_vlsit_dns_burst_split)",
+      "Burst splitter.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "u_split (m_vlsit_dns_burst_split) frame",
+    "Burst splitter.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "REQ",
+    "BST"
+  ],
+  "blocks": [
+    {
+      "key": "DE",
+      "label": [
+        "Decode",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 0,
+      "row_name": "Decode (function)",
+      "function": "Finds the kind of the request, the number of narrow beats, the position of the start inside the burst, and the lock rule. Results are stored in the decode stage.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SG",
+      "label": [
+        "Segment load",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 1,
+      "row_name": "Segment load (function)",
+      "function": "Builds the first and the second segment without a subtraction and loads them when the loop is free.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "FS",
+      "label": [
+        "Splitter FSM",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 1,
+      "row_name": "Splitter FSM (function)",
+      "function": "Steps through the segments and the repeats of a FIXED burst.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "CH",
+      "label": [
+        "Chunk loop",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 2,
+      "row_name": "Chunk loop (function)",
+      "function": "Cuts a segment into bursts of the largest legal length and steps the address.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "DEC",
+      "src": "DE",
+      "src_side": "R",
+      "dst": "SG",
+      "dst_side": "L"
+    },
+    {
+      "id": "LD",
+      "src": "SG",
+      "src_side": "B",
+      "dst": "FS",
+      "dst_side": "T"
+    },
+    {
+      "id": "SEG",
+      "src": "SG",
+      "src_side": "R",
+      "dst": "CH",
+      "dst_side": "L"
+    },
+    {
+      "id": "STEP",
+      "src": "FS",
+      "src_side": "R",
+      "dst": "CH",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "REQ",
+      "block": "DE",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "REQ",
+        "request"
+      ]
+    },
+    {
+      "id": "BST",
+      "block": "CH",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "BST",
+        "burst"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "DEC",
+      "name": "Decoded request",
+      "category": "custom",
+      "active": "Decode -> Segment load",
+      "signals": "reg_dec_valid, reg_dec_span, reg_dec_off, reg_dec_lock, reg_dec fields"
+    },
+    {
+      "id": "LD",
+      "name": "Load of a new request",
+      "category": "custom",
+      "active": "Segment load -> Splitter FSM",
+      "signals": "w_load, w_two_seg, reg_rep_cnt"
+    },
+    {
+      "id": "SEG",
+      "name": "Segment address and length",
+      "category": "custom",
+      "active": "Segment load -> Chunk loop",
+      "signals": "w_load_rem, w_wrap_rem, w_wrap_addr, reg_dec_addr"
+    },
+    {
+      "id": "STEP",
+      "name": "Next segment or repeat",
+      "category": "custom",
+      "active": "Splitter FSM -> Chunk loop",
+      "signals": "reg_fsm_split_current_state, w_two_seg, w_reload; back: w_chunk_last"
+    },
+    {
+      "id": "REQ",
+      "name": "Request",
+      "category": "custom",
+      "active": "parent -> u_split",
+      "signals": "i_req_valid, o_req_ready, request fields"
+    },
+    {
+      "id": "BST",
+      "name": "M-side burst",
+      "category": "custom",
+      "active": "u_split -> parent",
+      "signals": "o_bst_valid, i_bst_ready, burst fields, o_bst_last"
+    }
+  ],
+  "legend_note": "Solid block: module instance. Dashed block: function written in the RTL of the framed module.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}
