@@ -4,7 +4,7 @@
 |---|---|
 | Document | `bug_report/vlsit_axi4_downsizer_rtl_generation.md` |
 | IP | AXI4 Downsizer |
-| Top module and RTL baseline | m_vlsit_axi4_downsizer and m_vlsit_axi3_downsizer; first RTL, not committed |
+| Top module and RTL baseline | m_vlsit_axi4_downsizer and m_vlsit_axi3_downsizer; first RTL, commit 8d7d210 |
 | Version | 1 |
 | Date | 2026-12-24 |
 | Author | Claude Opus 5.6 (AI agent) |
@@ -22,9 +22,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
-| BUG-001 | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-002 | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-003 | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-001 | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-002 | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-003 | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-004 | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | Update document | Update document | Closed |
 
 ## 2. Summary
@@ -38,7 +38,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 0 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 4 |
-| Closed | 1 |
+| Closed | 4 |
 
 ## 3. Bugs
 
@@ -68,8 +68,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | User (decision in chat) |
 | Date | 2026-12-25 |
-| Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Not committed yet; the bug closes when this row names the commit |
-| Status | Fixed - awaiting regression |
+| Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Commit 8d7d210 |
+| Status | Closed |
 
 ### BUG-002 AXI4 write data can leave before their AWVALID when AWREADY is low
 
@@ -97,8 +97,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | User (decision in chat) |
 | Date | 2026-12-25 |
-| Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Not committed yet; the bug closes when this row names the commit |
-| Status | Fixed - awaiting regression |
+| Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Commit 8d7d210 |
+| Status | Closed |
 
 ### BUG-003 AXI3 WREADY accepts one beat without a pending write
 
@@ -126,8 +126,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | User (decision in chat) |
 | Date | 2026-12-25 |
-| Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Not committed yet; the bug closes when this row names the commit |
-| Status | Fixed - awaiting regression |
+| Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Commit 8d7d210 |
+| Status | Closed |
 
 ### BUG-004 AXI3 write path stops when a subordinate wants the complete burst before AWREADY
 

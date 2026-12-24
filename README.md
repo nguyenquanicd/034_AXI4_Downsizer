@@ -2,7 +2,7 @@
 
 AXI data-width downsizer: an AXI subordinate of S bits drives an AXI manager of M bits, with M smaller than S (8 to 1024 bits, ratio 2 to 128). One top for AXI4, one for AXI3 with write data interleaving.
 
-**Status:** specification 0.2 (draft) and RTL. Simulation, lint and logic-depth checks are done. Synthesis with a library, timing analysis, formal proof and the engineer review are not done. The fixes of BUG-001 to BUG-003 are confirmed, and these bugs close with the first commit, see the [bug report](spec/VLSIT_AXI4_DOWNSIZER_BUG_REPORT.md).
+**Status:** specification 0.2 (draft) and RTL. Simulation, lint and logic-depth checks are done. Synthesis with a library, timing analysis, formal proof and the engineer review are not done. The four bugs found are closed, see the [bug report](spec/VLSIT_AXI4_DOWNSIZER_BUG_REPORT.md).
 
 | Topic | Choice |
 |---|---|

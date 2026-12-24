@@ -18,31 +18,27 @@ Last update: 2026-12-25 by step `rtl_generation`.
 | Low | 0 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 4 |
-| Closed | 1 |
-| Open | 3 |
+| Closed | 4 |
+| Open | 0 |
 
 ## 2. Step reports
 
 | Step | Report | Last run | Bugs | Open | Pending | Closed |
 |---|---|---|---|---|---|---|
-| rtl_generation | [vlsit_axi4_downsizer_rtl_generation.md](../bug_report/vlsit_axi4_downsizer_rtl_generation.md) | 2026-12-25 | 4 | 3 | 0 | 1 |
+| rtl_generation | [vlsit_axi4_downsizer_rtl_generation.md](../bug_report/vlsit_axi4_downsizer_rtl_generation.md) | 2026-12-25 | 4 | 0 | 0 | 4 |
 
 ## 3. All bugs
 
 | Bug ID | Title | Severity | Classification | Step | Found on | Decision | Engineer | Decided on | Status | Resolution |
 |---|---|---|---|---|---|---|---|---|---|---|
-| [BUG-001](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-001-repeat-counter-wraps-below-0-after-a-wrap-of-two-segments) | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Fixed - awaiting regression | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Not committed yet; the bug closes when this row names the commit |
-| [BUG-002](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-002-axi4-write-data-can-leave-before-their-awvalid-when-awready-is-low) | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Fixed - awaiting regression | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Not committed yet; the bug closes when this row names the commit |
-| [BUG-003](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-003-axi3-wready-accepts-one-beat-without-a-pending-write) | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Fixed - awaiting regression | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Not committed yet; the bug closes when this row names the commit |
+| [BUG-001](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-001-repeat-counter-wraps-below-0-after-a-wrap-of-two-segments) | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Commit 8d7d210 |
+| [BUG-002](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-002-axi4-write-data-can-leave-before-their-awvalid-when-awready-is-low) | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Commit 8d7d210 |
+| [BUG-003](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-003-axi3-wready-accepts-one-beat-without-a-pending-write) | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Commit 8d7d210 |
 | [BUG-004](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-004-axi3-write-path-stops-when-a-subordinate-wants-the-complete-burst-before-awready) | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | rtl_generation | 2026-12-24 | Update document | User (decision in chat) | 2026-12-25 | Closed | "Giữ nguyên RTL". The limit is DEP-003 of the specification, revision 0.2, and is stated in README.md. The RTL is not changed |
 
 ## 4. Open bugs by severity
 
-| Bug ID | Title | Severity | Step | Decision | Status |
-|---|---|---|---|---|---|
-| [BUG-001](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-001-repeat-counter-wraps-below-0-after-a-wrap-of-two-segments) | Repeat counter wraps below 0 after a WRAP of two segments | Critical | rtl_generation | Fix RTL | Fixed - awaiting regression |
-| [BUG-002](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-002-axi4-write-data-can-leave-before-their-awvalid-when-awready-is-low) | AXI4 write data can leave before their AWVALID when AWREADY is low | High | rtl_generation | Fix RTL | Fixed - awaiting regression |
-| [BUG-003](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-003-axi3-wready-accepts-one-beat-without-a-pending-write) | AXI3 WREADY accepts one beat without a pending write | Medium | rtl_generation | Fix RTL | Fixed - awaiting regression |
+No open bug.
 
 ## 5. History
 
@@ -69,5 +65,12 @@ Oldest first; rows are only appended.
 | 2026-12-25 | rtl_generation | BUG-002 | Resolution | - -> Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Not committed yet; the bug closes when this row names the commit |
 | 2026-12-25 | rtl_generation | BUG-003 | Decision | Pending -> Fix RTL |
 | 2026-12-25 | rtl_generation | BUG-003 | Resolution | - -> Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Not committed yet; the bug closes when this row names the commit |
+| 2026-12-25 | rtl_generation | [report](../bug_report/vlsit_axi4_downsizer_rtl_generation.md) | Step run | 4 bug(s), 0 pending, 4 closed; BUG-001 to BUG-003 closed with commit 8d7d210 |
+| 2026-12-25 | rtl_generation | BUG-001 | Status | Fixed - awaiting regression -> Closed |
+| 2026-12-25 | rtl_generation | BUG-001 | Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Not committed yet; the bug closes when this row names the commit -> Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Commit 8d7d210 |
+| 2026-12-25 | rtl_generation | BUG-002 | Status | Fixed - awaiting regression -> Closed |
+| 2026-12-25 | rtl_generation | BUG-002 | Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Not committed yet; the bug closes when this row names the commit -> Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Commit 8d7d210 |
+| 2026-12-25 | rtl_generation | BUG-003 | Status | Fixed - awaiting regression -> Closed |
+| 2026-12-25 | rtl_generation | BUG-003 | Resolution | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Not committed yet; the bug closes when this row names the commit -> Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Commit 8d7d210 |
 
 <!-- VLSIT_BUG_SUMMARY_END -->
