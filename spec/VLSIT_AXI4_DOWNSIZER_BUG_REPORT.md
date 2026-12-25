@@ -18,14 +18,14 @@ Last update: 2026-12-25 by step `bug_fix`.
 | Low | 0 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 4 |
-| Closed | 3 |
-| Open | 1 |
+| Closed | 4 |
+| Open | 0 |
 
 ## 2. Step reports
 
 | Step | Report | Last run | Bugs | Open | Pending | Closed |
 |---|---|---|---|---|---|---|
-| rtl_generation | [vlsit_axi4_downsizer_rtl_generation.md](../bug_report/vlsit_axi4_downsizer_rtl_generation.md) | 2026-12-25 | 4 | 1 | 0 | 3 |
+| rtl_generation | [vlsit_axi4_downsizer_rtl_generation.md](../bug_report/vlsit_axi4_downsizer_rtl_generation.md) | 2026-12-25 | 4 | 0 | 0 | 4 |
 
 ## 3. All bugs
 
@@ -34,13 +34,11 @@ Last update: 2026-12-25 by step `bug_fix`.
 | [BUG-001](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-001-repeat-counter-wraps-below-0-after-a-wrap-of-two-segments) | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 21. Commit 8d7d210 |
 | [BUG-002](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-002-axi4-write-data-can-leave-before-their-awvalid-when-awready-is-low) | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 09. Commit 8d7d210 |
 | [BUG-003](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-003-axi3-wready-accepts-one-beat-without-a-pending-write) | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | Fix confirmed. It is in the RTL that passed the regression of 2026-12-25 (`verification/sim/results/regression.txt`, 54 of 54 runs). Fail before, pass after: `verification/sim/results/mutants.txt` fault 22. Commit 8d7d210 |
-| [BUG-004](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-004-axi3-write-path-stops-when-a-subordinate-wants-the-complete-burst-before-awready) | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Open | 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit: pending |
+| [BUG-004](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-004-axi3-write-path-stops-when-a-subordinate-wants-the-complete-burst-before-awready) | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | rtl_generation | 2026-12-24 | Fix RTL | User (decision in chat) | 2026-12-25 | Closed | 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit aabe621 on branch fix/bug-004. Runs before_CFG-AXI3-DEF_t13_s1 FAIL, after_CFG-AXI3-DEF_t13_s1 PASS |
 
 ## 4. Open bugs by severity
 
-| Bug ID | Title | Severity | Step | Decision | Status |
-|---|---|---|---|---|---|
-| [BUG-004](../bug_report/vlsit_axi4_downsizer_rtl_generation.md#bug-004-axi3-write-path-stops-when-a-subordinate-wants-the-complete-burst-before-awready) | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | rtl_generation | Fix RTL | Open |
+No open bug.
 
 ## 5. History
 
@@ -78,5 +76,8 @@ Oldest first; rows are only appended.
 | 2026-12-25 | bug_fix | BUG-004 | Decision | Update document -> Fix RTL |
 | 2026-12-25 | bug_fix | BUG-004 | Status | Closed -> Open |
 | 2026-12-25 | bug_fix | BUG-004 | Resolution | "Giữ nguyên RTL". The limit is DEP-003 of the specification, revision 0.2, and is stated in README.md. The RTL is not changed -> 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit: pending |
+| 2026-12-25 | bug_fix | - | Step run | 0 bug(s), 0 pending, 0 closed; BUG-004: closed, commit aabe621 |
+| 2026-12-25 | bug_fix | BUG-004 | Status | Open -> Closed |
+| 2026-12-25 | bug_fix | BUG-004 | Resolution | 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit: pending -> 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit aabe621 on branch fix/bug-004. Runs before_CFG-AXI3-DEF_t13_s1 FAIL, after_CFG-AXI3-DEF_t13_s1 PASS |
 
 <!-- VLSIT_BUG_SUMMARY_END -->

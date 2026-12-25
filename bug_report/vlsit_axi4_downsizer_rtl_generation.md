@@ -25,7 +25,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-001 | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-003 | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-004 | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | Fix RTL | Fix RTL | Open |
+| BUG-004 | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -38,7 +38,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 0 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 4 |
-| Closed | 3 |
+| Closed | 4 |
 
 ## 3. Bugs
 
@@ -155,8 +155,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | User (decision in chat) |
 | Date | 2026-12-25 |
-| Resolution | 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit: pending |
-| Status | Open |
+| Resolution | 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit aabe621 on branch fix/bug-004. Runs before_CFG-AXI3-DEF_t13_s1 FAIL, after_CFG-AXI3-DEF_t13_s1 PASS |
+| Status | Closed |
 
 ## 4. Closing rules
 
