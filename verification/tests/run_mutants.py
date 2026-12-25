@@ -44,6 +44,8 @@ MUT = [
     (20, 20, 'split', SP, "reg_dec_long_wrap & (reg_dec_off != '0);", "reg_dec_long_wrap & ((reg_dec_off != '0) | @);", 'second segment for a WRAP that starts at its container'),
     (21, 7, D4, SP, "w_reload && !w_rep_last)", "w_reload && (!w_rep_last || @))", 'repeat counter passes 0 (BUG-001)'),
     (22, 9, D3, WP, "(w_wa_move & w_wa_pend)", "(w_wa_move & (w_wa_pend | @))", 'W beat accepted without a pending write (BUG-003)'),
+    (23, 13, D3, WP, "(w_buf_cnt_nxt > {1'b0, w_bst_len})", "((w_buf_cnt_nxt > {1'b0, w_bst_len}) | (@ & w_ws_nxt[gen_idx]))",
+     'burst opened before all its beats are stored (BUG-004)'),
 ]
 
 

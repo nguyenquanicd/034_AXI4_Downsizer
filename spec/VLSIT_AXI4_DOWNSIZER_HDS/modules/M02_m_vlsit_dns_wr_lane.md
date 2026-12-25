@@ -1,7 +1,7 @@
 ---
 module: "m_vlsit_dns_wr_lane"
 top_specification: "../VLSIT_AXI4_DOWNSIZER_HDS.md"
-revision: "0.2"
+revision: "0.3"
 ---
 
 # M02. m_vlsit_dns_wr_lane module specification
@@ -431,8 +431,9 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
 | o_beat_ok | output | 1 | level | CLK-AXI | 0 | A burst is open for M-side beats | W stages |
 | o_beat_last | output | 1 | level | CLK-AXI | 0 | The next M-side beat is the last of its burst | W stages |
 | i_beat_fire | input | 1 | pulse (1 cycle) | CLK-AXI | Driven by the parent | An M-side beat went to the W slice | W stages |
-| i_bst_open | input | 1 | level | CLK-AXI | Driven by the parent | Permission to offer a burst. AXI4 top: ready of the AW slice, or constant 1 with the slice off | AW select |
+| i_bst_open | input | 1 | level | CLK-AXI | Driven by the parent | Permission to offer a burst; given only while o_bst_pend is 1 | AW select |
 | i_bst_hidden | input | 1 | level | CLK-AXI | Driven by the parent | The newest burst waits in the skid register of the AW slice, so its beats must wait (DEC-015) | AW select |
+| o_bst_pend | output | 1 | level | CLK-AXI | No reset | A burst waits for the permission and both queues have room | AW select |
 | o_bst_valid | output | 1 | level | CLK-AXI | 0 | Burst offered | AW select |
 | i_bst_ready | input | 1 | level | CLK-AXI | Driven by the parent | Burst taken | AW select |
 | o_bst_addr | output | PARA_AXI_ADDR_W | data (valid with o_bst_valid) | CLK-AXI | No reset | M-side AxADDR | AW select |
@@ -451,7 +452,7 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
 - **Request.** Valid and ready. The parent offers a request only to the lane that it chose.
 - **Slots.** `i_beat_nxt` moves to the next S-side beat at the clock edge.
 - **Beats.** `i_beat_fire` is allowed only while `o_beat_ok` is 1.
-- **Burst.** Valid and ready; payload stable until taken.
+- **Burst.** `o_bst_pend` asks for the permission, `i_bst_open` gives it. Then valid and ready; payload stable until taken.
 - **Response.** The lane never refuses a response.
 
 ## 6. Parameters

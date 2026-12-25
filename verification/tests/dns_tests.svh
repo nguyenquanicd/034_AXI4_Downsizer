@@ -200,22 +200,32 @@
   endtask
 
   // TEST-013, priority high (AXI3 only): write interleaving. Target defect: beat to the wrong lane, wrong order of first beats.
-  //   Trace: REQ-FUNC-008, 021 to 023, REQ-PARAM-005. Sequence: one to IL_DEPTH streams, W before AW, more IDs than lanes
-  //   while the subordinate holds B.
+  //   Trace: REQ-FUNC-008, 021 to 023, REQ-PARAM-005. Sequence: one to IL_DEPTH streams, W before AW, each while
+  //   the subordinate holds B; AWREADY only after the complete burst (BUG-004); more IDs than lanes while B is held.
   //   Checks: C03 data of the stream, C06 order of first beats, C25 lane limit, C26 all lanes used, C01, C04, C05, C11, C18, C19.
   task automatic test_013();
     if (!AXI3) return;
     for (int s = 1; s <= ((IL_DEPTH < NID) ? IL_DEPTH : NID); s++) begin
       batch_begin(); knobs(100); strb_mode = 1; w_early = 1; p_mwr = (s % 2 == 0) ? 60 : 100;
+      hold_b = 1;                                    // no lane is free again before all streams are in flight
+      // The first write of each stream stays within the burst depth BD, else its lane stops before the next stream starts.
+      for (int n = 0; n < 8 * s; n++) add(1, n % s, rr(512), (RATIO > LMAX && n < s) ? 0 : 1 + rr(6), LS, INCR, 0);
+      stop = 0;
+      repeat (300 + 40 * RATIO) @(posedge clk);
+      #1 chk(26, max_ids == s, $sformatf("%0d streams, %0d IDs in flight", s, max_ids));
+      hold_b = 0;
+      batch_end();
+    end
+    for (int s = 2; s <= ((IL_DEPTH < NID) ? IL_DEPTH : NID); s++) begin   // BUG-004: AWREADY after the complete burst
+      batch_begin(); knobs(100); strb_mode = 1; aw_after_w = 1;
       for (int n = 0; n < 8 * s; n++) add(1, n % s, rr(512), 1 + rr(6), LS, INCR, 0);
       batch_end();
-      chk(26, max_ids == s, $sformatf("%0d streams, %0d IDs in flight", s, max_ids));
     end
     batch_begin(); knobs(100); hold_b = 1;
     for (int n = 0; n < 4 * NID; n++) add(1, n % NID, rr(512), (RATIO > LMAX) ? 0 : rr(4), LS, INCR, 0);   // below the burst depth
     stop = 0;
     repeat (300 + 40 * RATIO) @(posedge clk);
-    #1 chk(26, max_ids == ((IL_DEPTH < NID) ? IL_DEPTH : NID), "all lanes busy");
+    #1 chk(19, w_done == 0, "a write ends while the subordinate holds B");
     hold_b = 0;
     batch_end();
   endtask

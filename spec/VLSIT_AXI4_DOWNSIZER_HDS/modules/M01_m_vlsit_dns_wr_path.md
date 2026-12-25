@@ -1,7 +1,7 @@
 ---
 module: "m_vlsit_dns_wr_path"
 top_specification: "../VLSIT_AXI4_DOWNSIZER_HDS.md"
-revision: "0.2"
+revision: "0.3"
 ---
 
 # M01. m_vlsit_dns_wr_path module specification
@@ -24,14 +24,15 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
 |---|---|---|---|
 | MF-01 | One lane | PARA_AXI3_EN = 0 | REQ-FUNC-020 |
 | MF-02 | PARA_AXI_WR_INTERLEAVE_DEPTH lanes and a W input stage | PARA_AXI3_EN = 1 | REQ-FUNC-021, REQ-FUNC-022 |
-| MF-03 | Slices of AW, W and B | One enable parameter for each | REQ-IF-005 |
+| MF-03 | Lane buffers: a burst is sent when it is complete (DEC-018) | PARA_AXI3_EN = 1 and PARA_LANE_NUM above 1 | REQ-FUNC-022 |
+| MF-04 | Slices of AW, W and B | One enable parameter for each | REQ-IF-005 |
 
 ## 3. Functions
 
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
 | MFN-01 | Accept a request and choose its lane | AW handshake | The request enters a lane, or waits in the AW stage | 1 (AXI4), 2 (AXI3) | REQ-FUNC-020, REQ-FUNC-021 |
-| MFN-02 | Serialise a write beat | W handshake | One M-side beat for each slot | 2 with slice (AXI3: 3) | REQ-FUNC-013 |
+| MFN-02 | Serialise a write beat | W handshake | One M-side beat for each slot | 2 with slice; AXI3: TOP section 10.3 | REQ-FUNC-013 |
 | MFN-03 | Choose the burst for the AW channel | A lane has a burst ready | AWVALID with the converted request | 1 with slice | REQ-FUNC-015, REQ-FUNC-022 |
 | MFN-04 | Route a response | M-side B handshake | S-side B after the last burst of the request | 1 with slice | REQ-FUNC-018 |
 
@@ -42,8 +43,9 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
 | AW stage | function | Holds one request. AXI4: gives it to the lane when no write is in flight or the ID is equal, and the depth allows it. AXI3: stores the lane compare first, then uses the matching lane or a free one | Valid flag, 65 payload bits, stored compare (AXI3) | SAW, lane ID and busy flags | Lanes |
-| W stages | function | Holds one S-side beat, a one-hot slot, the last slot and the lane number. The slot moves by one when a beat goes to the W slice. AXI3: the input stage finds the lane by WID | Valid flags, S + S/8 bits for each stage, slot, lane | SW, slots and beat count of the lane | u_w_slice |
-| AW select | function | AXI4: passes the burst of the only lane. AXI3: opens a burst for the lane of the beat in the W stage when that lane has no open burst and the AW output is empty; the choice is held until the slice takes it | Open lane and its valid flag (AXI3) | Lanes, W stage lane | u_aw_slice |
+| W stages | function | Holds one S-side beat, a one-hot slot, the last slot and the lane number. The slot moves by one when a beat leaves, to the W slice or to a lane buffer. AXI3: the input stage finds the lane by WID | Valid flags, S + S/8 bits for each stage, slot, lane | SW, slots and beat count of the lane | Lane buffers, u_w_slice |
+| Lane buffers | function | AXI3 with two or more lanes: one queue of 16 M-side beats for each lane (m_vlsit_sfifo_1clk). A flag for each lane tells that all beats of the waiting burst are stored, or that only the last one is still in the W stage. The beats of the open burst go to the W slice with the ID of the lane | 16 x (M + M/8) bits, one flag for each lane | W stages, lanes | u_w_slice, AW select |
+| AW select | function | AXI4: passes the burst of the only lane. AXI3 with one lane: opens a burst for the beat in the W stage. AXI3 with two or more lanes: selects a lane with a complete burst by round robin, when no burst is being sent and the AW output is empty. The choice is held until the slice takes it | Offered flag, round-robin mask (AXI3) | Lanes, W stage, lane buffers | u_aw_slice |
 | B routing | function | Finds the lane by BID and offers its merged response when the response is the last of the request | None | MB, lane ID and response | Lanes, u_b_slice |
 | gen_lane[n].u_lane | instance (`m_vlsit_dns_wr_lane`) | State of one write ID | See M02 | AW stage, W stages, B routing | AW select, W stages, B routing |
 | u_aw_slice | instance (`m_vlsit_dns_slice`) | AW register slice | See M06 | AW select | MAW |
@@ -159,7 +161,21 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
    "row": 1,
    "col": 2,
    "row_name": "AW select (function)",
-   "function": "Chooses the lane that drives the address channel. In the AXI3 profile it opens a burst for the beat in the W stage only.",
+   "function": "Chooses the lane that drives the address channel. In the AXI3 profile it opens a burst when all its beats are stored, with round robin between the lanes.",
+   "source": "Section 4.1",
+   "block_type": "function"
+  },
+  {
+   "key": "BUF",
+   "label": [
+    "Lane buffers",
+    "(function)"
+   ],
+   "width": 140,
+   "row": 2,
+   "col": 2,
+   "row_name": "Lane buffers (function)",
+   "function": "AXI3 profile with two or more lanes: one queue of 16 narrow beats for each lane, and a flag for a complete burst. In the other configurations the beats pass directly.",
    "source": "Section 4.1",
    "block_type": "function"
   },
@@ -184,7 +200,7 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
    ],
    "width": 220,
    "row": 2,
-   "col": 2,
+   "col": 3,
    "row_name": "u_w_slice (m_vlsit_dns_slice)",
    "function": "Optional register slice of the data channel.",
    "source": "Section 4.1"
@@ -233,8 +249,22 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
    "dst_side": "L"
   },
   {
-   "id": "WUP",
+   "id": "SER",
    "src": "WS",
+   "src_side": "R",
+   "dst": "BUF",
+   "dst_side": "L"
+  },
+  {
+   "id": "FULL",
+   "src": "BUF",
+   "src_side": "T",
+   "dst": "AS",
+   "dst_side": "B"
+  },
+  {
+   "id": "WUP",
+   "src": "BUF",
    "src_side": "R",
    "dst": "SLW",
    "dst_side": "L"
@@ -336,14 +366,14 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
    "name": "Slots of the next beat and M-side beat count",
    "category": "custom",
    "active": "lane -> W stages",
-   "signals": "w_lane_ent, w_lane_more, w_lane_first, w_lane_last, w_lane_beat_ok, w_lane_beat_last; back: w_ws_load, w_ws_lane, w_up_wfire"
+   "signals": "w_lane_ent, w_lane_more, w_lane_first, w_lane_last, w_lane_beat_ok, w_lane_beat_last; back: w_ws_load, w_ws_lane, w_lane_fire"
   },
   {
    "id": "BST",
    "name": "M-side burst",
    "category": "custom",
    "active": "lane -> AW select",
-   "signals": "w_lane_bst_valid, w_lane_bst; back: w_lane_open, w_up_awready"
+   "signals": "w_lane_bst_valid, w_lane_bst; w_lane_pend; back: w_lane_open, w_up_awready"
   },
   {
    "id": "AWU",
@@ -353,11 +383,25 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
    "signals": "w_up_awvalid, w_up_awready, w_up_aw"
   },
   {
+   "id": "SER",
+   "name": "Narrow write beat of the W stage",
+   "category": "custom",
+   "active": "W stages -> Lane buffers",
+   "signals": "w_ser_fire, w_ser_data, w_ser_strb, reg_ws_lane; back: w_buf_full"
+  },
+  {
+   "id": "FULL",
+   "name": "Complete burst of a lane",
+   "category": "custom",
+   "active": "Lane buffers -> AW select",
+   "signals": "reg_bst_full"
+  },
+  {
    "id": "WUP",
    "name": "Narrow write beat",
    "category": "custom",
-   "active": "W stages -> u_w_slice",
-   "signals": "w_up_wvalid, w_up_wready, w_up_wdata, w_up_wstrb, w_lane_beat_last, reg_ws_id"
+   "active": "Lane buffers -> u_w_slice",
+   "signals": "w_up_wvalid, w_up_wready, w_up_wdata, w_up_wstrb, w_up_wlast, w_up_wid"
   },
   {
    "id": "RSP",
@@ -512,7 +556,7 @@ The waveforms come from the cycle model (`verification/models/gen_module_wavefor
 | WF ID | Function | Scenario | Signals | Figure |
 |---|---|---|---|---|
 | MWF-01 | MFN-02 | Success, with a stall on the M side | S-side W, W stage, W slice input | ![MWF-01](figures/dns_m01_serialize.svg) |
-| MWF-02 | MFN-01, MFN-02, MFN-03 | Success: two AXI3 streams | W stages, lanes, AW select | ![MWF-02](figures/dns_m01_lane_select.svg) |
+| MWF-02 | MFN-01, MFN-02, MFN-03 | Success: two AXI3 streams | W stages, lane buffers, AW select | ![MWF-02](figures/dns_m01_lane_select.svg) |
 | MWF-03 | MFN-04 | Error: SLVERR in one of three bursts | M-side B, merged response | ![MWF-03](figures/dns_m01_resp_error.svg) |
 
 ![MWF-01](figures/dns_m01_serialize.svg)
@@ -546,26 +590,36 @@ The waveforms come from the cycle model (`verification/models/gen_module_wavefor
 
 ```wavedrom
 { "signal": [
-  {"name": "i_clk_axi", "wave": "p.........................."},
-  {"name": "cycle", "wave": "===========================", "data": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"]},
+  {"name": "i_clk_axi", "wave": "p..................................."},
+  {"name": "cycle", "wave": "====================================", "data": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35"]},
   ["S side W",
-    {"name": "i_axi_wvalid", "wave": "0.1.............0.........."},
-    {"name": "o_axi_wready", "wave": "0...1.0...10...10.........."},
-    {"name": "i_axi_wid", "wave": "x.=..==....=....x..........", "data": ["1", "2", "1", "2"]}
+    {"name": "i_axi_wvalid", "wave": "0.1...........0....................."},
+    {"name": "o_axi_wready", "wave": "0...1.0..10..10....................."},
+    {"name": "i_axi_wid", "wave": "x.=..==...=...x.....................", "data": ["1", "2", "1", "2"]}
   ],
   ["stages",
-    {"name": "reg_wa_data", "wave": "x....==....=....=...x......", "data": ["A0", "B0", "A1", "B1"]},
-    {"name": "reg_ws_valid", "wave": "0.....1.................0.."},
-    {"name": "reg_ws_lane", "wave": "x.....=....=....=...=...x..", "data": ["0", "1", "0", "1"]},
-    {"name": "reg_ws_slot", "wave": "x.....=.====.===========x..", "data": ["0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3"]}
+    {"name": "reg_wa_data", "wave": "x....==...=...=...x.................", "data": ["A0", "B0", "A1", "B1"]},
+    {"name": "reg_ws_valid", "wave": "0.....1...............0............."},
+    {"name": "reg_ws_lane", "wave": "x.....=...=...=...=...x.............", "data": ["0", "1", "0", "1"]},
+    {"name": "reg_ws_slot", "wave": "x.....================x.............", "data": ["0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3"]}
+  ],
+  ["lane buffers",
+    {"name": "gen_buf[0].w_buf_cnt", "wave": "=......====....============.........", "data": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "7", "6", "5", "4", "3", "2", "1", "0"]},
+    {"name": "gen_buf[1].w_buf_cnt", "wave": "=..........====....====.....========", "data": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "7", "6", "5", "4", "3", "2", "1", "0"]},
+    {"name": "reg_bst_full[0]", "wave": "0................1.0................"},
+    {"name": "reg_bst_full[1]", "wave": "0....................1......0......."}
   ],
   ["AW select",
-    {"name": "u_lane.w_len_push", "wave": "0.....10...10.............."},
-    {"name": "w_up_awvalid", "wave": "0.....10...10.............."},
-    {"name": "w_up_aw (address)", "wave": "x.....=x...=x..............", "data": ["1000", "2000"]}
+    {"name": "u_lane.w_len_push", "wave": "0................10.......10........"},
+    {"name": "w_up_awvalid", "wave": "0................10.......10........"},
+    {"name": "w_up_aw (address)", "wave": "x................=x.......=x........", "data": ["1000", "2000"]}
+  ],
+  ["to W slice",
+    {"name": "w_up_wfire", "wave": "0.................1.......01.......0"},
+    {"name": "w_up_wid", "wave": "x.................=.......x=.......x", "data": ["1", "2"]}
   ]
  ],
- "head": {"text": "MWF-02 AXI3: each beat goes to the lane of its WID; a burst is opened for the beat in the W stage"},
+ "head": {"text": "MWF-02 AXI3: each beat goes to the buffer of its lane; a burst opens when all its beats are stored"},
  "foot": {"text": "S 128 bit, M 32 bit. Internal names are those of the function blocks of section 4.1."}
 }
 ```
@@ -605,7 +659,7 @@ None. The IP has no software-visible register.
 |---|---|---|---|---|
 | CLK-AXI | 1 GHz | Fewer than 10 levels | 9: BID compare, lane select and merge from an input port (DP-009). Between registers: 8 (DP-007) | Within the target |
 
-Area and power estimate: about 380 flops in the default configuration without the lane, of which about 215 are in the slices. The W stage and its multiplexer switch with every M-side beat and take most of the power.
+Area and power estimate: about 380 flops in the default AXI4 configuration without the lane, of which about 215 are in the slices. In the AXI3 top with two or more lanes, each lane buffer adds 576 data flops and its pointers (TOP MEM-009). The W stage and its multiplexer switch with every M-side beat and take most of the power.
 
 ## 11. Reset, errors and corner cases
 
@@ -613,7 +667,9 @@ Area and power estimate: about 380 flops in the default configuration without th
 - **W before AW.** The beat waits outside, because WREADY is 0.
 - **Stall of AW only.** W goes on for the bursts whose length is queued.
 - **Slot without strobes.** It is sent as a normal beat.
-- **AXI3, all lanes busy with other IDs.** The AW stage holds the request. A W beat of that request waits in the W input stage. It is ahead of no beat that the busy lanes still need when the manager keeps to the interleave depth (ERR-005 otherwise).
+- **AXI3, all lanes busy with other IDs.** The AW stage holds the request. A W beat of that request waits in the W input stage. It can be ahead of beats of another lane. When the manager keeps to the interleave depth, at least one busy lane then has all its data, so it ends and becomes free (ERR-005 otherwise).
+- **AXI3, subordinate waits for the complete burst before AWREADY.** The burst opens only when its beats are inside the IP. The last beat may still be in the W stage; it needs only room in the buffer of its own lane, which is there. So the burst always ends (DEC-018, BUG-004).
+- **AXI3, lane buffer full.** The W stage waits. The buffer holds at least one complete burst, which can be sent without the S side.
 - **AXI3, two beats of one lane in both W stages.** The slots of the second are read after the first has left the input stage, so the order is kept.
 
 ## 12. Verification notes

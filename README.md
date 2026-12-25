@@ -2,7 +2,7 @@
 
 AXI data-width downsizer: an AXI subordinate of S bits drives an AXI manager of M bits, with M smaller than S (8 to 1024 bits, ratio 2 to 128). One top for AXI4, one for AXI3 with write data interleaving.
 
-**Status:** specification 0.2 (draft) and RTL. Simulation, lint and logic-depth checks are done. Synthesis with a library, timing analysis, formal proof and the engineer review are not done. The four bugs found are closed, see the [bug report](spec/VLSIT_AXI4_DOWNSIZER_BUG_REPORT.md).
+**Status:** specification 0.3 (draft) and RTL. Simulation, lint and logic-depth checks are done. Synthesis with a library, timing analysis, formal proof and the engineer review are not done. BUG-001 to BUG-003 are closed. BUG-004 is fixed and verified, and closes with its commit, see the [bug report](spec/VLSIT_AXI4_DOWNSIZER_BUG_REPORT.md).
 
 | Topic | Choice |
 |---|---|
@@ -20,11 +20,11 @@ AXI data-width downsizer: an AXI subordinate of S bits drives an AXI manager of 
 | Regression | 54 of 54 runs passed: 18 configurations, 3 seeds, TEST-001 to TEST-019 |
 | Splitter alone, TEST-020 | Passed in both builds |
 | RTL against the cycle model | 42 of 42 vector files equal in every cycle, with the 18 waveforms of the specification |
-| Fault detection | 22 of 22 faults found |
-| Logic depth, cells of at most 4 inputs | 8 levels in the default configurations, 9 at the largest parameters; limit 9 |
-| Flops | 1,708 (AXI4 default), 1,920 (AXI3 default) |
+| Fault detection | 23 of 23 faults found |
+| Logic depth, cells of at most 4 inputs | 8 levels in the default configurations, 9 at the largest parameters without margin; limit 9 |
+| Flops | 1,708 (AXI4 default), 3,099 (AXI3 default), 1,618 (AXI3 with interleave depth 1) |
 
-**AXI3 limit:** with interleaved write data, the subordinate must not wait for a complete burst before it gives AWREADY (DEP-003 of the specification).
+**AXI3 writes:** with an interleave depth of 2 or more, each write burst is stored in the IP and sent when it is complete. The subordinate may wait for the complete burst before AWREADY and never sees interleaved write data. This costs flops and the time to collect one burst (DEC-018 of the specification). Set the interleave depth to 1 when the manager does not interleave.
 
 ## Folders
 
@@ -46,6 +46,6 @@ python tests/run_mutants.py
 
 ## Tóm tắt
 
-Bộ giảm độ rộng bus dữ liệu AXI: phía S rộng, phía M hẹp, có một top AXI4 và một top AXI3. Đã có đặc tả 0.2, RTL, testbench và SDC. Mô phỏng đạt 54/54 lượt, độ sâu logic tối đa 9 tầng. Chưa tổng hợp với thư viện cell, chưa phân tích timing, chưa chứng minh formal, và kỹ sư chưa duyệt testcase và waveform.
+Bộ giảm độ rộng bus dữ liệu AXI: phía S rộng, phía M hẹp, có một top AXI4 và một top AXI3. Đã có đặc tả 0.3, RTL, testbench và SDC. Mô phỏng đạt 54/54 lượt, độ sâu logic tối đa 9 tầng. Top AXI3 có bộ đệm một burst cho mỗi lane khi độ sâu interleave từ 2 trở lên, nên subordinate được phép chờ đủ burst rồi mới trả AWREADY. Chưa tổng hợp với thư viện cell, chưa phân tích timing, chưa chứng minh formal, và kỹ sư chưa duyệt testcase và waveform.
 
 License: Apache 2.0, see [LICENSE](LICENSE).

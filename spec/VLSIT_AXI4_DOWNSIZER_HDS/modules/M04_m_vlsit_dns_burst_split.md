@@ -1,7 +1,7 @@
 ---
 module: "m_vlsit_dns_burst_split"
 top_specification: "../VLSIT_AXI4_DOWNSIZER_HDS.md"
-revision: "0.2"
+revision: "0.3"
 ---
 
 # M04. m_vlsit_dns_burst_split module specification

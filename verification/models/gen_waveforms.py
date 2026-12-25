@@ -292,8 +292,8 @@ def figures():
               aw=[(1, Q(0x1000, 2, idv=1)), (2, Q(0x2000, 2, idv=2))])
     f["016_axi3_interleave"] = wave(
         b, [("S-AW", ("id", "addr", "len")), ("S-W", ("id",)), ("M-AW", ("id", "addr", "len")),
-            ("M-W", ("id",)), ("S-B", ("id",))], [(0, 29)],
-        "WF-016 AXI3 write data interleave, depth 2: WID 1 and WID 2 alternate", F)
+            ("M-W", ("id",)), ("S-B", ("id",))], [(0, 38)],
+        "WF-016 AXI3 write data interleave, depth 2: each burst is sent when it is complete", F)
     b = Bench(cfg=dict(slices=""), aw=[(1, Q(0x1000, 2))], n=24)
     f["017_write_no_slice"] = wave(b, WR, [(0, 18)], "WF-017 The write of WF-001 with all register slices off", F)
     b = Bench(cfg=dict(slices=""), ar=[(1, Q(0x1000, 2))], n=24)

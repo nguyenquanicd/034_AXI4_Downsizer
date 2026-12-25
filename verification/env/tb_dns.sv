@@ -733,7 +733,7 @@ module tb_dns import dns_ref_pkg::*; #(
     logic [M_W-1:0] d;
     bit [63:0] a;
     // AWREADY: with aw_after_w it waits for data of the burst. IHI0022 A3.3.1 lets a subordinate wait for WVALID. A wait
-    // for the whole burst blocks an AXI3 downsizer with interleaved data (DEP-003), so AXI3 random traffic uses value 2.
+    // for the whole burst (value 1) stopped the AXI3 write path before the lanes stored their data (BUG-004).
     any = 0;
     for (k = 0; k < NK; k++) any |= (wdn[k] > aca[k] || (aw_after_w == 2 && (wst[k] > aca[k] || (m_wvalid && (!AXI3 || idx(m_wid) == k))))) && (!AXI3 || (m_awvalid && !m_awready && idx(m_awid) == k));
     m_awready <= !hold_aw && pct(p_mawr) && (!aw_after_w || (any && !m_awready));
@@ -838,7 +838,7 @@ module tb_dns import dns_ref_pkg::*; #(
     knobs(100);
     p_awv = l[rr(4)]; p_wv = l[rr(4)]; p_arv = l[rr(4)]; p_sbr = l[rr(4)]; p_srr = l[rr(4)];
     p_mawr = l[rr(4)]; p_mwr = l[rr(4)]; p_mb = l[rr(4)]; p_marr = l[rr(4)]; p_mr = l[rr(4)];
-    err_pct = pct(50) ? 0 : 15; strb_mode = rr(3); w_early = pct(50); aw_after_w = pct(20) ? ((AXI3 || pct(50)) ? 2 : 1) : 0;
+    err_pct = pct(50) ? 0 : 15; strb_mode = rr(3); w_early = pct(50); aw_after_w = pct(20) ? (pct(50) ? 2 : 1) : 0;
   endfunction
 
   // the models are stopped while the transactions of a batch are written
@@ -899,14 +899,16 @@ module tb_dns import dns_ref_pkg::*; #(
 
   // latency of a single write and a single read, throughput of a row of bursts (section 10.3)
   task automatic timing();
-    int x, n;
+    int x, n, st;
+    // AXI3 with two or more lanes: the first burst waits for its last beat (DEC-018)
+    st = (AXI3 && IL_DEPTH > 1) ? ((2 * RATIO < 16) ? 2 * RATIO : 16) - 1 : 0;
     batch_begin(); knobs(100);
     w_at = cyc + 25;
     add2(0, 0, 1, LS, INCR, 0);
     batch_end();
     if (!AXI3) chk(23, lat[1] - lat[0] == 3 + AW_EN, $sformatf("AW latency %0d", lat[1] - lat[0]));
-    else       chk(23, lat[1] - lat[2] == 2 + AW_EN, $sformatf("AXI3 W to AWVALID %0d", lat[1] - lat[2]));
-    chk(23, lat[3] - lat[2] == (AXI3 ? 3 : 1) + W_EN, $sformatf("W latency %0d", lat[3] - lat[2]));
+    else       chk(23, lat[1] - lat[2] == 2 + st + AW_EN, $sformatf("AXI3 W to AWVALID %0d", lat[1] - lat[2]));
+    chk(23, lat[3] - lat[2] == (AXI3 ? 3 + st : 1) + W_EN, $sformatf("W latency %0d", lat[3] - lat[2]));
     chk(23, lat[5] - lat[4] == B_EN, $sformatf("B latency %0d", lat[5] - lat[4]));
     chk(23, lat[7] - lat[6] == 3 + AR_EN, $sformatf("AR latency %0d", lat[7] - lat[6]));
     batch_begin(); knobs(100);

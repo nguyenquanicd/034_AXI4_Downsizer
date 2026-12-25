@@ -16,9 +16,10 @@ MUT = {
     "FIXED handled as INCR": ("elif q.burst == FIXED:", "elif False:"),
     "unaligned start ignored": ("else (1 << rs) - 1)\n", "else 0)\n"),
     "exclusive lock kept on a split": ("lock = 0", "pass"),
-    "AXI3 address issued early": ("not ln.brem and not ln.lenq and ln.split.out()",
-                                  "not ln.lenq and ln.split.out()"),
-    "WLAST one beat late": ("rem == 1)", "rem == 2)"),
+    "AXI3 address issued while another burst is sent": ('self.sl["A"].out is None and o["w_lane"] is None:',
+                                                        'self.sl["A"].out is None:'),
+    "AXI3 address issued before the burst is stored": ("self.ws[4] == k) > n", "self.ws[4] == k) > 0"),
+    "WLAST one beat late": ("st[k], rem == 1)", "st[k], rem == 2)"),
     "merged BRESP not cleared": ("ln.resp, ln.cnt = EXOKAY, ln.cnt - 1", "ln.cnt = ln.cnt - 1"),
 }
 bad = 0

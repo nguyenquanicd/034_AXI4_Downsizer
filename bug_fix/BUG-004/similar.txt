@@ -1,0 +1,19 @@
+== C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\034_AXI4_Downsizer\rtl\common\m_vlsit_dns_wr_lane.sv (4)
+  84: output logic                       o_beat_ok,
+  89: input  wire                        i_bst_open,
+  178: assign w_len_push  = w_split_valid & ~reg_pushed & i_bst_open & ~w_len_full & ~w_resp_full;
+  193: assign o_beat_ok   = reg_beat_busy | w_len_vis;
+== C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\034_AXI4_Downsizer\rtl\common\m_vlsit_dns_wr_path.sv (12)
+  168: logic [PARA_LANE_NUM-1:0]   w_lane_beat_ok;
+  170: logic [PARA_LANE_NUM-1:0]   w_lane_open;
+  251: logic                           w_aw_empty;
+  321: assign w_aw_empty = ~o_axi_awvalid;
+  324: assign w_aw_empty = 1'b1;
+  329: assign w_lane_open = {PARA_LANE_NUM{reg_ws_valid & w_aw_empty & ~reg_open_valid}} &
+  330: reg_ws_lane & ~w_lane_beat_ok;
+  361: assign w_lane_open[0] = w_up_awready;
+  365: assign w_lane_open[0] = 1'b1;
+  385: assign w_up_wvalid = reg_ws_valid & (|(reg_ws_lane & w_lane_beat_ok));
+  500: .o_beat_ok    (w_lane_beat_ok[gen_idx]),
+  503: .i_bst_open   (w_lane_open[gen_idx]),
+RESULT: 16 hits in 9 files

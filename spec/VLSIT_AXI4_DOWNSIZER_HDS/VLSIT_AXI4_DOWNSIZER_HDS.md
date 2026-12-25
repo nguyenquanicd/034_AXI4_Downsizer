@@ -3,7 +3,7 @@ document_type: asic_ip_design_specification
 document_id: "AXI4-DOWNSIZER-SPEC"
 title: "AXI4 Downsizer Design Specification"
 ip_name: "AXI4_Downsizer"
-version: "0.2"
+version: "0.3"
 status: "Draft"
 language: "SystemVerilog IEEE 1800-2017"
 rtl_rules: "VLSIT_RTL_Design_Rule.md"
@@ -61,7 +61,7 @@ The ratio R = S / M is a power of 2 from 2 to 128. Two top modules cover two pro
 | Technology / library assumptions | Soft RTL made of standard cells and flops. No macro and no technology cell. The 1 GHz target assumes a library where ten levels of logic fit in one period (ASM-001). |
 | Operating modes and workload | One mode. Any mix of INCR, WRAP and FIXED, of 1 to 256 beats (AXI4) or 1 to 16 beats (AXI3), aligned or not, wide or narrow. |
 | Security / privilege context | None. AxPROT passes unchanged and the IP makes no access decision. |
-| External dependencies | A manager and a subordinate that follow REF-001 and are reset together with the IP (ASM-002). Behind the AXI3 top, a subordinate that accepts write data interleaved to the depth PARA_AXI_WR_INTERLEAVE_DEPTH (DEP-002). |
+| External dependencies | A manager and a subordinate that follow REF-001 and are reset together with the IP (ASM-002). The subordinate behind the AXI3 top does not need to accept interleaved write data (DEC-018). |
 
 ### 1.3 Feature summary
 
@@ -154,7 +154,7 @@ Symbols: S and M are the data widths in bits. `lm` is log2(M / 8). BL is AxLEN +
 | REQ-FUNC-019 | The IP shall accept a read transaction from its AR stage only when no read is in flight, or when all reads in flight have the same ARID and their number is below PARA_AXI_RD_OUTSTANDING_DEPTH. Requests shall reach the M side in the order of acceptance. | DEC-005 | All | Simulation, assertion |
 | REQ-FUNC-020 | In the AXI4 top the rule of REQ-FUNC-019 shall apply to write transactions with AWID and PARA_AXI_WR_OUTSTANDING_DEPTH. | DEC-005 | AXI4 top | Simulation, assertion |
 | REQ-FUNC-021 | The AXI3 top shall have PARA_AXI_WR_INTERLEAVE_DEPTH write lanes. A write transaction shall go to the lane that holds its AWID, else to a free lane, else it shall wait. Each lane shall hold at most PARA_AXI_WR_OUTSTANDING_DEPTH transactions and shall be free after the last B of its last transaction. | REF-006 8.5; DEC-008 | AXI3 top | Simulation, assertion |
-| REQ-FUNC-022 | The AXI3 top shall give each S-side W beat to the lane whose AWID equals its WID and shall carry the WID to the M side. It shall present an M-side AW only when the W stage holds the first beat of that burst, so that the first data beats follow the order of the addresses. | REF-006 8.4, 8.5 | AXI3 top | Simulation, assertion |
+| REQ-FUNC-022 | The AXI3 top shall give each S-side W beat to the lane whose AWID equals its WID and shall carry the WID to the M side. The first data beats shall follow the order of the addresses. With an interleave depth above 1, it shall present an M-side AW only when all beats of that burst are inside the IP, and shall send the beats of one burst without beats of another burst between them. With an interleave depth of 1, it shall present an M-side AW only when the W stage holds the first beat of that burst. | REF-006 8.4, 8.5; DEC-018 | AXI3 top | Simulation, assertion |
 | REQ-FUNC-023 | A W beat whose WID matches no lane with pending beats shall wait in the W input stage without loss. | DEC-008 | AXI3 top | Simulation |
 | REQ-FUNC-024 | The AXI4 top shall implement the AXI4 profile (8-bit AxLEN, 1-bit AxLOCK, AxQOS, AxREGION, no WID). The AXI3 top shall implement the AXI3 profile (4-bit AxLEN, 2-bit AxLOCK, WID, no AxQOS, no AxREGION). | REF-001 A2 | Both tops | Protocol checker, lint |
 | REQ-IF-001 | The S side shall be an AXI subordinate and the M side an AXI manager, each with the five channels of the profile and no USER signals. | REF-001 A2 | All | Protocol checker, lint |
@@ -213,7 +213,7 @@ The write path and the read path are independent. Both use the same splitter, th
 
 **No wide write buffer.** One S-side write beat is held in one stage while its slots leave one after the other. The bursts are known before the data leave, because the splitter works on the request.
 
-**Lanes.** The state of one write ID is a lane. The AXI4 top has one lane. The AXI3 top has PARA_AXI_WR_INTERLEAVE_DEPTH lanes, one for each write stream that may be interleaved.
+**Lanes.** The state of one write ID is a lane. The AXI4 top has one lane. The AXI3 top has PARA_AXI_WR_INTERLEAVE_DEPTH lanes, one for each write stream that may be interleaved. With two or more lanes, each lane has a buffer for the longest M-side burst, 16 beats. A burst goes to the M side only when all its beats are inside the IP. This removes a deadlock: without the buffer, a burst could wait on the M side for data that are behind a beat of another ID on the S side (BUG-004, DEC-018).
 
 | Block | Responsibility | Inputs / outputs | Clock/reset domain | State or storage |
 |---|---|---|---|---|
@@ -582,7 +582,7 @@ The write path and the read path are independent. Both use the same splitter, th
 
 ### 5.3 Transaction and dataflow
 
-**Write.** (1) The AW stage takes a request and finds a lane for its AWID. (2) The lane decodes the request and makes one M-side burst per cycle. The length of each burst goes into a queue when AWVALID is first presented. (3) The W stage takes an S-side beat and sends its slots, first to last. The length queue decides where WLAST is set. (4) The lane collects one B for each burst. The last one releases the merged response to the S side and frees the entry.
+**Write.** (1) The AW stage takes a request and finds a lane for its AWID. (2) The lane decodes the request and makes one M-side burst per cycle. The length of each burst goes into a queue when AWVALID is first presented. (3) The W stage takes an S-side beat and sends its slots, first to last. The length queue decides where WLAST is set. In the AXI3 top with two or more lanes, the slots go into the buffer of the lane first, and the AW select opens a burst when its beats are complete. (4) The lane collects one B for each burst. The last one releases the merged response to the S side and frees the entry.
 
 **Read.** (1) The AR stage takes a request when no other ID is in flight. (2) The splitter makes the bursts. (3) The word register collects the M-side beats of one S-side beat and merges their responses. (4) With the last slot the wide beat goes to the S side. The last beat of the request frees the entry.
 
@@ -779,7 +779,7 @@ Protocol: REF-001, AXI4 and AXI3 profiles, no USER signals.
 
 - **Handshake.** Every transfer is sampled at the rising edge of i_clk_axi. VALID and payload are held until READY (REQ-IF-002).
 - **Outstanding and IDs.** Reads and AXI4 writes: up to the depth parameter, one ID at a time. AXI3 writes: up to PARA_AXI_WR_INTERLEAVE_DEPTH IDs, each up to the depth. The IDs pass unchanged.
-- **Ordering.** Requests keep their order on the read channel and in the AXI4 write channel. AXI3 writes of different IDs leave in the order of their first data beat. AXI3 writes of one ID keep their order.
+- **Ordering.** Requests keep their order on the read channel and in the AXI4 write channel. AXI3 writes of different IDs leave in the order in which their bursts are complete inside the IP, with round robin between lanes that are complete at the same time. The M-side write data of two bursts are never interleaved. AXI3 writes of one ID keep their order.
 - **Address, size, burst.** Section 10.2, OP-001. Unaligned starts are supported.
 - **Byte enables.** The strobes of each slot pass unchanged. A slot with no strobe set is still sent (REQ-FUNC-013).
 - **Attributes.** AxCACHE, AxPROT, AxQOS and AxREGION pass unchanged. A Non-modifiable transaction wider than M is converted, since there is no other way to carry it (ASM-004).
@@ -843,7 +843,7 @@ Parameters are declared as `parameter logic [31:0]` with the three comment lines
 | PARA_AXI_WR_OUTSTANDING_DEPTH | S-side write transactions in flight, for each lane | 4 | Power of 2, 2 or more (count) | None | Attribute queue of the lane |
 | PARA_AXI_RD_OUTSTANDING_DEPTH | S-side read transactions in flight | 4 | Power of 2, 2 or more (count) | None | Attribute queue of the read path |
 | PARA_AXI_WR_BURST_DEPTH | M-side write bursts that wait for a response, for each lane | 8 | Power of 2, 2 or more (count) | A smaller value than the bursts in flight limits speed, not function | Length queue and response queue |
-| PARA_AXI_WR_INTERLEAVE_DEPTH | AXI3 top only: write lanes | 2 | 1 to 8 (count) | At least the number of streams that the manager interleaves | One m_vlsit_dns_wr_lane for each count |
+| PARA_AXI_WR_INTERLEAVE_DEPTH | AXI3 top only: write lanes | 2 | 1 to 8 (count) | At least the number of streams that the manager interleaves. 1 when the manager does not interleave: this saves the lane buffers and their latency | One m_vlsit_dns_wr_lane for each count; from 2 on, one buffer of 16 M-side beats for each lane |
 | PARA_AXI_AW_SLICE_EN | Slice on AW, M side | 1 | 0 or 1 (none) | 1 for REQ-IF-003 and REQ-PPA-001 | 1 cycle and 2 entries |
 | PARA_AXI_W_SLICE_EN | Slice on W, M side | 1 | 0 or 1 (none) | As above | As above |
 | PARA_AXI_B_SLICE_EN | Slice on B, S side | 1 | 0 or 1 (none) | As above | As above |
@@ -1058,7 +1058,7 @@ Purpose, owning block, clock and reset: steps through the segments of one reques
 | OP-009 | Exclusive access | Lock kept or cleared (REQ-FUNC-011) | EXOKAY possible, or OKAY | As the underlying burst |
 | OP-010 | Request with another ID, or depth reached | Request waits in its stage | READY goes to 0 when the stage is full | Continues when the count allows it |
 | OP-011 | Reset | All control state cleared | Transactions lost | First request at the second clock edge after the release |
-| OP-012 | AXI3 write with interleaved data | Beats go to the lane of their WID | M-side W beats of two bursts can alternate | First data beats follow the address order |
+| OP-012 | AXI3 write with interleaved data | Beats go to the buffer of the lane of their WID | One M-side burst after the other, each when it is complete | First data beats follow the address order |
 | OP-013 | Slice disabled | Channel registers removed | Same function | One cycle less on the channel |
 
 **OP-001, conversion of a request.** All values are unsigned. Inputs: A = AxADDR, L = AxLEN, Z = AxSIZE. The request is converted when Z is greater than `lm`; otherwise all attributes pass and the steps below do not apply.
@@ -1116,9 +1116,10 @@ The user confirmed the plan on 2026-12-24: 16 waveforms, and two with the slices
 | Path | AXI4, slices on | AXI4, slices off | AXI3, slices on | AXI3, slices off |
 |---|---|---|---|---|
 | AW handshake S side to first M-side AWVALID | 4 | 3 | Set by the data, see next row | Set by the data |
-| W handshake S side to M-side AWVALID, first beat of a burst | Not applicable | Not applicable | 3 | 2 |
-| W handshake S side to first M-side WVALID, burst already open | 2 | 1 | 3 | 2 |
-| W handshake S side to first M-side WVALID, first beat of a burst | 2 | 1 | 4 | 3 |
+| First W handshake S side to M-side AWVALID, burst of N M-side beats, interleave depth 2 or more | Not applicable | Not applicable | N + 2 | N + 1 |
+| First W handshake S side to first M-side WVALID, burst of N M-side beats, interleave depth 2 or more | Not applicable | Not applicable | N + 3 | N + 2 |
+| First W handshake S side to M-side AWVALID, interleave depth 1 | Not applicable | Not applicable | 3 | 2 |
+| W handshake S side to first M-side WVALID, first beat of a burst | 2 | 1 | 4 with interleave depth 1 | 3 with interleave depth 1 |
 | AR handshake S side to first M-side ARVALID | 4 | 3 | 4 | 3 |
 | Last M-side R beat of an S-side beat to S-side RVALID | 2 | 1 | 2 | 1 |
 | Last M-side B to S-side BVALID | 1 | 0 | 1 | 0 |
@@ -1797,50 +1798,50 @@ The user confirmed the plan on 2026-12-24: 16 waveforms, and two with the slices
 }
 ```
 
-**WF-016 AXI3 write data interleave, depth 2: WID 1 and WID 2 alternate**
+**WF-016 AXI3 write data interleave, depth 2: each burst is sent when it is complete**
 
 ![WF-016](figures/dns_wf016_axi3_interleave.svg)
 
 ```wavedrom
 { "signal": [
-  {"name": "i_clk_axi", "wave": "p............................."},
-  {"name": "cycle", "wave": "==============================", "data": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29"]},
+  {"name": "i_clk_axi", "wave": "p......................................"},
+  {"name": "cycle", "wave": "=======================================", "data": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38"]},
   ["S side AW",
-    {"name": "i_axi_awvalid", "wave": "01..0........................."},
-    {"name": "o_axi_awready", "wave": "010101........................"},
-    {"name": "i_axi_awid", "wave": "x==.x.........................", "data": ["1", "2"]},
-    {"name": "i_axi_awaddr", "wave": "x==.x.........................", "data": ["1000", "2000"]},
-    {"name": "i_axi_awlen", "wave": "x==.x.........................", "data": ["1", "1"]}
+    {"name": "i_axi_awvalid", "wave": "01..0.................................."},
+    {"name": "o_axi_awready", "wave": "010101................................."},
+    {"name": "i_axi_awid", "wave": "x==.x..................................", "data": ["1", "2"]},
+    {"name": "i_axi_awaddr", "wave": "x==.x..................................", "data": ["1000", "2000"]},
+    {"name": "i_axi_awlen", "wave": "x==.x..................................", "data": ["1", "1"]}
   ],
   ["S side W",
-    {"name": "i_axi_wvalid", "wave": "0.1.............0............."},
-    {"name": "o_axi_wready", "wave": "0...1.0...10...10............."},
-    {"name": "i_axi_wid", "wave": "x.=..==....=....x.............", "data": ["1", "2", "1", "2"]},
-    {"name": "i_axi_wdata", "wave": "x.=..==....=....x.............", "data": ["A0", "B0", "A1", "B1"]},
-    {"name": "i_axi_wlast", "wave": "0.....1.........0............."}
+    {"name": "i_axi_wvalid", "wave": "0.1...........0........................"},
+    {"name": "o_axi_wready", "wave": "0...1.0..10..10........................"},
+    {"name": "i_axi_wid", "wave": "x.=..==...=...x........................", "data": ["1", "2", "1", "2"]},
+    {"name": "i_axi_wdata", "wave": "x.=..==...=...x........................", "data": ["A0", "B0", "A1", "B1"]},
+    {"name": "i_axi_wlast", "wave": "0.....1.......0........................"}
   ],
   ["M side AW",
-    {"name": "o_axi_awvalid", "wave": "0......10...10................"},
-    {"name": "i_axi_awready", "wave": "1............................."},
-    {"name": "o_axi_awid", "wave": "x......=x...=x................", "data": ["1", "2"]},
-    {"name": "o_axi_awaddr", "wave": "x......=x...=x................", "data": ["1000", "2000"]},
-    {"name": "o_axi_awlen", "wave": "x......=x...=x................", "data": ["7", "7"]}
+    {"name": "o_axi_awvalid", "wave": "0.................10.......10.........."},
+    {"name": "i_axi_awready", "wave": "1......................................"},
+    {"name": "o_axi_awid", "wave": "x.................=x.......=x..........", "data": ["1", "2"]},
+    {"name": "o_axi_awaddr", "wave": "x.................=x.......=x..........", "data": ["1000", "2000"]},
+    {"name": "o_axi_awlen", "wave": "x.................=x.......=x..........", "data": ["7", "7"]}
   ],
   ["M side W",
-    {"name": "o_axi_wvalid", "wave": "0.......1...01...........0...."},
-    {"name": "i_axi_wready", "wave": "1............................."},
-    {"name": "o_axi_wid", "wave": "x.......====x============x....", "data": ["1", "1", "1", "1", "2", "2", "2", "2", "1", "1", "1", "1", "2", "2", "2", "2"]},
-    {"name": "o_axi_wdata", "wave": "x.......====x============x....", "data": ["A0.0", "A0.1", "A0.2", "A0.3", "B0.0", "B0.1", "B0.2", "B0.3", "A1.0", "A1.1", "A1.2", "A1.3", "B1.0", "B1.1", "B1.2", "B1.3"]},
-    {"name": "o_axi_wlast", "wave": "0...................10..10...."}
+    {"name": "o_axi_wvalid", "wave": "0..................1.......01.......0.."},
+    {"name": "i_axi_wready", "wave": "1......................................"},
+    {"name": "o_axi_wid", "wave": "x..................========x========x..", "data": ["1", "1", "1", "1", "1", "1", "1", "1", "2", "2", "2", "2", "2", "2", "2", "2"]},
+    {"name": "o_axi_wdata", "wave": "x..................========x========x..", "data": ["A0.0", "A0.1", "A0.2", "A0.3", "A1.0", "A1.1", "A1.2", "A1.3", "B0.0", "B0.1", "B0.2", "B0.3", "B1.0", "B1.1", "B1.2", "B1.3"]},
+    {"name": "o_axi_wlast", "wave": "0.........................10.......10.."}
   ],
   ["S side B",
-    {"name": "o_axi_bvalid", "wave": "0......................10..10."},
-    {"name": "i_axi_bready", "wave": "1............................."},
-    {"name": "o_axi_bid", "wave": "x......................=x..=x.", "data": ["1", "2"]},
-    {"name": "o_axi_bresp", "wave": "x......................=x..=x.", "data": ["OKAY", "OKAY"]}
+    {"name": "o_axi_bvalid", "wave": "0............................10.......1"},
+    {"name": "i_axi_bready", "wave": "1......................................"},
+    {"name": "o_axi_bid", "wave": "x............................=x.......=", "data": ["1", "2"]},
+    {"name": "o_axi_bresp", "wave": "x............................=x.......=", "data": ["OKAY", "OKAY"]}
   ]
  ],
- "head": {"text": "WF-016 AXI3 write data interleave, depth 2: WID 1 and WID 2 alternate"},
+ "head": {"text": "WF-016 AXI3 write data interleave, depth 2: each burst is sent when it is complete"},
  "foot": {"text": "S 128 bit, M 32 bit. Label A1.2 is slot 2 of S-side beat 1 of transaction A."}
 }
 ```
@@ -1936,8 +1937,8 @@ The user confirmed the plan on 2026-12-24: 16 waveforms, and two with the slices
 
 ### 10.4 Arbitration, buffering, and throughput
 
-- **Arbitration.** None between read and write. In the AXI3 top the AW channel is driven by the lane of the beat in the W stage, so no arbiter is needed and no lane can starve another.
-- **Backpressure.** A stall on an M-side channel fills the slice of the channel (two beats) and then stops the stage before it. AW and W stall separately. A stall on the S-side R channel stops the word register and then RREADY on the M side.
+- **Arbitration.** None between read and write. In the AXI3 top with two or more lanes, a round robin selects between the lanes that have a complete burst, so no lane can starve another. With one lane, no arbiter is needed.
+- **Backpressure.** A stall on an M-side channel fills the slice of the channel (two beats) and then stops the stage before it. AW and W stall separately. In the AXI3 top a stall of W also fills the lane buffers; a full buffer stops the W stage. A full buffer always holds a complete burst, because a burst has at most 16 beats, so the buffer is emptied as soon as the M side goes on. A stall on the S-side R channel stops the word register and then RREADY on the M side.
 - **Queue full.** With the length queue or response queue full, no new burst is presented. This cannot block for ever, since the W beats and responses of earlier bursts empty the queues.
 - **Simultaneous push and pop.** Every queue accepts both at one edge.
 - **Throughput.** AXI4 top: 384 M-side beats in 384 cycles for six back-to-back INCR bursts of 16 beats, on W and on R. AXI3 top: 384 write beats in 407 cycles with 24 bursts, one lost cycle between bursts. A read or an AXI4 write that changes the ID waits for the round trip of the transactions in flight.
@@ -1955,6 +1956,7 @@ No memory macro is used. All storage is flops. The width of each AxID, AxADDR an
 | MEM-004 | Length queue of a write lane | PARA_AXI_WR_BURST_DEPTH × AxLEN width | 1 write, 1 read | 0, show-ahead | None | Pointers and flags | None | Flops, 64 and pointers |
 | MEM-005 | Response queue of a write lane | PARA_AXI_WR_BURST_DEPTH × 1 | 1 write, 1 read | 0, show-ahead | None | Pointers and flags | None | Flops, 8 and pointers |
 | MEM-006 | W stage; in the AXI3 top also the W input stage | 1 × S + S/8 (+ ID) | 1 write, 1 read by slot | 0 | None | Valid flag only | None | Flops, 144 and control for each stage |
+| MEM-009 | Lane buffer, AXI3 top with interleave depth 2 or more, one for each lane | 16 × (M + M/8) | 1 write, 1 read | 0, show-ahead | None | Pointers and flags | None | Flops, 576 and pointers each for M = 32 |
 | MEM-007 | Word register of the read path | 1 × S + response | 1 write by slot, 1 read | 0 | One enable for each slot | Valid flag, full flag, slot flags | None | Flops, about 140 |
 | MEM-008 | Register slices | 2 × channel width each | 1 write, 1 read | 1 | None | Flags only | None | Flops: AW 130, W 74, B 12, AR 130, R 270 |
 
@@ -2207,7 +2209,7 @@ Software does not program the IP. The sequences below describe the use of the AX
 
 #### 11.2.9 Mode 6: AXI3 write data interleaving
 
-**Scope and prerequisites:** AXI3 top. The manager mixes the write beats of up to PARA_AXI_WR_INTERLEAVE_DEPTH IDs. The subordinate accepts the same depth (DEP-002).
+**Scope and prerequisites:** AXI3 top. The manager mixes the write beats of up to PARA_AXI_WR_INTERLEAVE_DEPTH IDs. The subordinate does not need to support interleaving, and it may wait for the complete burst before AWREADY (DEC-018).
 
 **Limitations:** Transactions with the same AWID are not interleaved. More streams than lanes can block the W channel (ERR-005).
 
@@ -2215,7 +2217,7 @@ Software does not program the IP. The sequences below describe the use of the AX
 |---|---|---|---|---|---|
 | L01 | Issue one AW for each stream, with different AWID | M | AXI3 AW | N/A: no register | Each ID takes a lane |
 | L02 | Send the first beat of each stream in the order of the addresses | M | AXI3 W with WID | N/A: no register | REF-006 requires this order |
-| L03 | Mix the other beats | M | AXI3 W with WID | N/A: no register | Each beat goes to the lane of its WID |
+| L03 | Mix the other beats | M | AXI3 W with WID | N/A: no register | Each beat goes to the buffer of the lane of its WID. The burst is sent when it is complete |
 | L04 | Take one response for each stream | M | AXI3 B | N/A: no register | The lane is free again after the last response |
 
 ### 11.3 CSR connection to the design
@@ -2246,7 +2248,7 @@ The targets were set before the RTL. The RTL was measured with yosys and ABC wit
 | Metric ID | Metric | Target / limit | Conditions | Measurement method | Hard / goal |
 |---|---|---|---|---|---|
 | PPA-001 | Maximum frequency | 1 GHz | All slices enabled, library not selected (ASM-001) | Static timing analysis after synthesis | Hard for logic depth, goal for frequency |
-| PPA-002 | Area | Estimate: 1,700 flops, 1,070 with all slices disabled. Measured on the RTL: 1,708 and 1,082; AXI3 default 1,920 | CFG-AXI4-DEF, CFG-AXI4-BYP, CFG-AXI3-DEF | Technology-independent synthesis | Goal |
+| PPA-002 | Area | Estimate: 1,700 flops, 1,070 with all slices disabled. Measured on the RTL: 1,708 and 1,082; AXI3 with interleave depth 1: 1,618; depth 2 (default): 3,099, before the lane buffers 1,920; depth 4: 4,877; depth 8: 8,433 | CFG-AXI4-DEF, CFG-AXI4-BYP, CFG-AXI3-DEF | Technology-independent synthesis | Goal |
 | PPA-003 | Power | No value set | No library and no activity file | Synthesis with switching activity | Goal |
 | PERF-001 | Throughput | 1 M-side beat for each cycle on W and R | AXI4 top, same ID, no backpressure | Simulation | Hard (REQ-PERF-001) |
 | PERF-002 | AXI3 write throughput | At most 1 lost cycle for each M-side burst | AXI3 top, no backpressure | Simulation | Hard (REQ-PERF-002) |
@@ -2268,11 +2270,14 @@ The estimates count levels as defined in 13.1, for the largest legal parameters.
 |---|---|---|---|
 | CFG-AXI4-DEF | 8 | 8 | 9 |
 | CFG-AXI3-DEF | 8 | 8 | 9 |
+| AXI3, interleave depth 1 | 8 | 8 | 9 |
+| AXI3, interleave depth 4 | 8 | 8 | 9 |
+| AXI3, interleave depth 8 | 9 | 9 | 9 |
 | CFG-AXI4-BYP | 8 | 8 | 9, not required with slices off |
 | AXI4, S 1024, M 8, address 64, ID 32 | 9 | 9 | 9 |
 | AXI3, S 1024, M 8, address 64, ID 32, interleave depth 8 | 9 | 9 | 9 |
 
-These counts have no wire load and no buffers for fanout. A count of two-input gates gives larger numbers for the same logic (19 for AXI4 and 23 for AXI3 in the first RTL version); it is not the definition of 13.1.
+These counts have no wire load and no buffers for fanout. The result at the largest AXI3 parameters has no margin and depends on the mapper: another description of the same logic gave 10 levels in version 0.3. It shows that a mapping with 9 levels exists, not that every synthesis tool finds it (OPEN-002). A count of two-input gates gives larger numbers for the same logic (19 for AXI4 and 23 for AXI3 in the first RTL version); it is not the definition of 13.1.
 
 | Path ID | Block / function | Start register -> end register | Estimated depth (method) | Target | Decision | Latency or interface impact | Requirement |
 |---|---|---|---|---|---|---|---|
@@ -2341,8 +2346,8 @@ Levels: block simulation, protocol checking, formal checks of the handshake and 
 **Checks done on this specification.** The cycle model in `verification/models` was run before the specification was written (DEC-013):
 
 - `check_model.py conv`: closed form of section 10.2 against the byte addresses of REF-001 A3.4.2. 222,248 transactions, no difference.
-- `check_model.py traffic`: random traffic with random stalls, byte-level compare, protocol rules, ID rules, response merge. Nine configurations with three seeds each, 27 of 27 passed.
-- `check_mutants.py`: 11 faults were put into the model, one at a time. All 11 were detected.
+- `check_model.py traffic`: random traffic with random stalls, byte-level compare, protocol rules, ID rules, response merge. Nine configurations with three seeds each, all passed. The AXI3 configurations were also run with a subordinate that gives AWREADY only after the complete burst, all passed.
+- `check_mutants.py`: 12 faults were put into the model, one at a time. All 12 were detected.
 
 These results show that the specified behavior is consistent. The RTL is compared with the same model in every clock cycle by `tests/run_sim.py replay`: the 18 waveforms of section 10.3 and 24 random runs.
 
@@ -2362,7 +2367,7 @@ These results show that the specified behavior is consistent. The RTL is compare
 | TEST-010 | REQ-FUNC-011 | Exclusive pairs of 1 to 128 bytes, INCR and WRAP, single FIXED; AXI3 locked accesses | Lock kept or cleared as specified | Directed | CFG-AXI4-DEF, CFG-AXI3-DEF |
 | TEST-011 | REQ-FUNC-019, REQ-FUNC-020, REQ-PARAM-003 | Same and changing IDs, queue full | Another ID waits, order kept | Directed | CFG-DEPTH-2 |
 | TEST-012 | REQ-FUNC-016, REQ-FUNC-018, REQ-ERR-001, REQ-ERR-002, REQ-ERR-003 | Every pair of responses in every position | Merged by priority, one BRESP, no early end | Directed | CFG-AXI4-DEF |
-| TEST-013 | REQ-FUNC-008, REQ-FUNC-021, REQ-FUNC-022, REQ-FUNC-023, REQ-FUNC-024, REQ-PARAM-005 | AXI3 writes with 1 to 4 interleaved streams, lanes full | Data at the right address, first data in address order | Directed | CFG-AXI3-DEF, CFG-AXI3-IL4 |
+| TEST-013 | REQ-FUNC-008, REQ-FUNC-021, REQ-FUNC-022, REQ-FUNC-023, REQ-FUNC-024, REQ-PARAM-005 | AXI3 writes with 1 to 4 interleaved streams, lanes full; AWREADY only after the complete burst | Data at the right address, first data in address order | Directed | CFG-AXI3-DEF, CFG-AXI3-IL4 |
 | TEST-014 | REQ-IF-004, REQ-RESET-001, REQ-RESET-002 | Reset at start and in the middle of traffic | Outputs 0, clean restart | Directed | All |
 | TEST-015 | REQ-PERF-001, REQ-PERF-002, REQ-PERF-003 | Back-to-back bursts without stalls; single transactions | Throughput and latency of section 10 | Directed | CFG-AXI4-DEF, CFG-AXI3-DEF |
 | TEST-016 | REQ-PARAM-001 to REQ-PARAM-005 | Extreme widths, address 12 and 64, ID 1 and 32, burst depth 2 | Function unchanged | Random | CFG-MIN-RATIO, CFG-MAX-RATIO, CFG-MAX-AXI3 |
@@ -2391,7 +2396,7 @@ Properties are placed in a bind file outside the synthesis RTL, clocked by i_clk
 | COV-001 | Cross of burst type, size, start slot and length group | REQ-FUNC-004 to REQ-FUNC-008 | Covergroup on the S-side request | Every legal bin hit |
 | COV-002 | FSM states and transitions; queues empty, full, push and pop together | REQ-FUNC-008, REQ-FUNC-019 | Covergroup on the paths | Every bin hit |
 | COV-003 | Pairs of responses in one S-side beat and in one write | REQ-ERR-001 | Covergroup on the merge | All 16 pairs hit |
-| COV-004 | AXI3: number of busy lanes, switch of lane inside a burst | REQ-FUNC-021, REQ-FUNC-022 | Covergroup on the lanes | Every bin hit |
+| COV-004 | AXI3: number of IDs in flight. A switch of the ID inside an M-side burst must not occur with interleave depth 2 or more | REQ-FUNC-021, REQ-FUNC-022 | Covergroup on the lanes | Every bin hit |
 
 ### 15.4 Formal, CDC, and RDC
 
@@ -2543,6 +2548,7 @@ The three S-side READY outputs come from registers through up to 8 levels, becau
 | DEC-012 | Decision | Response priority DECERR, SLVERR, OKAY, EXOKAY | Same order as the AMD and Arm converters in the research log | Proposed by the author |
 | DEC-013 | Decision | Cycle model with fault injection as evidence before RTL | `verification/models` | Proposed by the author |
 | DEC-014 | Decision | 18 waveforms: 16 and two with slices disabled | Section 10.3 | User, 2026-12-24 |
+| DEC-018 | Decision | AXI3 top with interleave depth 2 or more: each lane stores the M-side beats of a burst, and the burst opens when it is complete. Bursts are sent one after the other | A subordinate that waits for the complete burst before AWREADY cannot stop the write path. Costs flops (MEM-009) and latency (section 10.3). Always present, so no setting brings the deadlock back. Replaces DEP-002 and DEP-003 | BUG-004; approved by the user on 2026-12-25 (option A) |
 | ASM-001 | Assumption | Ten levels of the definition in 13.1 fit in 1 ns of the target library | Frequency goal | Open until a library is selected (OPEN-002) |
 | ASM-002 | Assumption | The reset is released synchronously, and both neighbours are reset together with the IP | No reset synchronizer inside | Integrator |
 | ASM-003 | Assumption | The applications of section 1.4 are typical examples; the numbers are typical values, not measurements | Default parameters | Confirmed by the user, 2026-12-24 |
@@ -2552,8 +2558,8 @@ The three S-side READY outputs come from registers through up to 8 levels, becau
 | DEC-015 | Decision | With the AW slice on, the length of a burst is queued when the slice takes the burst, and its W beats wait while the burst is in the skid register of the slice | Port `i_bst_hidden` of the lane. Needed for REQ-FUNC-015 when AWREADY is low for a long time | RTL generation, BUG-002; confirmed by the user on 2026-12-25 |
 | DEC-016 | Decision | AXI3 top: WREADY counts the beat that leaves the W input stage as taken | Port `o_ent_more` of the beat address and the lane. Needed for REQ-FUNC-014. WF-016: WREADY is 0 in one more cycle | RTL generation, BUG-003; confirmed by the user on 2026-12-25 |
 | DEC-017 | Decision | SVA-001, SVA-002 and SVA-004 to SVA-009 are checks of the scoreboard at the pins, and COV-001 to COV-004 are counters. SVA-003 and COV-002 use a bind file | The simulator flow has no coverage database. The rules are the same | RTL generation; confirmed by the user on 2026-12-25 |
-| DEP-002 | Dependency | The subordinate behind the AXI3 top accepts write interleaving of depth PARA_AXI_WR_INTERLEAVE_DEPTH | With depth 1 no interleaved data leave the IP | Integrator |
-| DEP-003 | Dependency | AXI3 top with interleaved write data: the subordinate may wait for the first WVALID of a burst before AWREADY, but not for the complete burst | The M side has one AW channel and WVALID never comes before its AWVALID (REQ-FUNC-015, REQ-FUNC-022). While AWREADY waits for the rest of a burst, a beat of another ID blocks the W channel, and the write path stops | Integrator. Found by simulation (BUG-004). Accepted by the user on 2026-12-25: the RTL stays as it is |
+| DEP-002 | Dependency | Withdrawn in version 0.3: the subordinate had to accept interleaved write data | The IP does not send interleaved write data any more | Closed by DEC-018 |
+| DEP-003 | Dependency | Withdrawn in version 0.3: the subordinate was not allowed to wait for the complete burst before AWREADY | The complete burst is inside the IP before AWVALID, so its data never wait for the S side (BUG-004) | Closed by DEC-018 |
 | OPEN-001 | Unresolved | REF-001 has no converted Markdown copy in the skill folder | Clauses were read from the PDF text; section numbers are those of Issue H.c | Convert the PDF locally if a searchable copy is wanted |
 | OPEN-002 | Unresolved | Library, corner and synthesis tool | The frequency is not measured | Needed before synthesis |
 | OPEN-003 | Unresolved | S-side READY outputs use 80 percent of the period, and the AXI3 B input uses 90 percent | May need extra slices in the interconnect at 1 GHz | Decide when the floorplan and library are known |

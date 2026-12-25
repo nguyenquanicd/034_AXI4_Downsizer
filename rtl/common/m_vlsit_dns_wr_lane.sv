@@ -88,6 +88,7 @@ module m_vlsit_dns_wr_lane #(
   // Burst of the narrow side
   input  wire                        i_bst_open,
   input  wire                        i_bst_hidden,
+  output logic                       o_bst_pend,
   output logic                       o_bst_valid,
   input  wire                        i_bst_ready,
   output logic [PARA_AXI_ADDR_W-1:0] o_bst_addr,
@@ -173,9 +174,11 @@ module m_vlsit_dns_wr_lane #(
   end
 
   // Push control: the length and the last flag of a burst are stored once, in the cycle in which
-  // the burst is first offered. The offer needs the permission of the parent and room in both
-  // queues. It is not withdrawn afterwards, because the pushed flag holds it.
-  assign w_len_push  = w_split_valid & ~reg_pushed & i_bst_open & ~w_len_full & ~w_resp_full;
+  // the burst is first offered. A burst is pending while it is not offered and both queues have
+  // room. The offer needs the permission of the parent. It is not withdrawn afterwards, because the
+  // pushed flag holds it.
+  assign o_bst_pend  = w_split_valid & ~reg_pushed & ~w_len_full & ~w_resp_full;
+  assign w_len_push  = o_bst_pend & i_bst_open;
   assign o_bst_valid = w_len_push | (w_split_valid & reg_pushed);
 
   // Pushed flag: 1 while the offered burst is stored and not yet taken. Reset to 0.

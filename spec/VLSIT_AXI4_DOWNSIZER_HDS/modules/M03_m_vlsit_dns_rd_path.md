@@ -1,7 +1,7 @@
 ---
 module: "m_vlsit_dns_rd_path"
 top_specification: "../VLSIT_AXI4_DOWNSIZER_HDS.md"
-revision: "0.2"
+revision: "0.3"
 ---
 
 # M03. m_vlsit_dns_rd_path module specification

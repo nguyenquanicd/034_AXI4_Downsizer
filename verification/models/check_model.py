@@ -104,7 +104,8 @@ def check_conv(rand=6000, sweep=True):
     print(f"conv: {n} transactions, 0 differences")
 
 
-def run(cfg, seed, txns, reorder=True):
+def run(cfg, seed, txns, reorder=True, late_aw=False):
+    """late_aw: the subordinate gives AWREADY only after it took the complete burst (BUG-004)."""
     rnd = random.Random(seed)
     d = Downsizer(**cfg)
     lm, ls, R, mb, sb = d.lm, log2(d.sb), d.ratio, d.mb, d.sb
@@ -144,6 +145,7 @@ def run(cfg, seed, txns, reorder=True):
     hold = {}
     accepted_aw, w_started = 0, 0
     max_ids = 0
+    done, taken = defaultdict(int), defaultdict(int)     # M-side bursts of a stream: complete data, address taken
     for cyc in range(400000):
         if not left_b and not left_r:
             break
@@ -199,6 +201,9 @@ def run(cfg, seed, txns, reorder=True):
         i = dict(pend)
         for k in ("ma_rdy", "mw_rdy", "sb_rdy", "mr_rdy", "sr_rdy"):
             i[k] = rnd.random() < pr
+        if late_aw:
+            k = hold["ma"].id if "ma" in hold and d.axi3 else 0
+            i["ma_rdy"] = "ma" in hold and done[k] > taken[k]
         if cyc == 0:
             i.update(aw=None, ar=None, w=None, b=None, r=None)
         o = d.eval(i)
@@ -222,12 +227,14 @@ def run(cfg, seed, txns, reorder=True):
         if i["r"] and o["mr_rdy"]:
             pend["r"] = None
         if o["ma"] and i["ma_rdy"]:
+            taken[o["ma"].id if d.axi3 else 0] += 1
             legal(o["ma"], lm, d.axi3)
             m_aw.append(o["ma"])
             if d.axi3:
                 first_order.append(o["ma"].id)
         max_ids = max(max_ids, sum(1 for l in d.lanes if l.cnt))
         if o["mw"] and i["mw_rdy"]:
+            done[o["mw"][0] if d.axi3 else 0] += o["mw"][3]
             wid, data, st, last = o["mw"]
             wbeats[wid if d.axi3 else 0].append((data, st, last))
             if d.axi3 and wid not in m_w_open:      # first data item: order of the addresses
@@ -306,6 +313,7 @@ if __name__ == "__main__":
             for k in range(3):
                 n = 12 if "MAX" in name else 120
                 seed = int(sys.argv[2]) * 100 + k
-                c, m = run(cfg, seed, n)
-                print(f"{name} seed {seed}: {n}+{n} transactions, {c} cycles, "
-                      f"max write IDs {m}, PASS")
+                for late in (False, True):
+                    c, m = run(cfg, seed, n, late_aw=late)
+                    print(f"{name} seed {seed}: {n}+{n} transactions, {c} cycles, max write IDs {m}"
+                          f"{', AWREADY after the burst' if late else ''}, PASS")

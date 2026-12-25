@@ -66,7 +66,8 @@ def wr_probe(d, i, o):
     return dict(
         wv=i["w"] is not None, wr=o["w_rdy"], wd=i["w"] and i["w"][3], wid=i["w"] and i["w"][0],
         wa=d.wa and d.wa[3], ws=ws is not None, slot=ws and ws[2], last=ws and ws[3],
-        lane=ws and ws[4], up=o["w_up"] and o["w_up"][1], fire=o["w_fire"],
+        lane=ws and ws[4], b0=len(l[0].buf), b1=len(l[1].buf) if len(l) > 1 else 0, f0=l[0].full,
+        f1=l[1].full if len(l) > 1 else False, upid=o["w_up"] and o["w_up"][0], up=o["w_up"] and o["w_up"][1], fire=o["w_fire"],
         wl=bool(o["w_up"] and o["w_up"][3]), uprdy=d.sl["W"].ready(i["mw_rdy"], d.run),
         opn=d.opn, av=o["a_up"] is not None, aa=o["a_up"] and f"{o['a_up'].addr:X}",
         al=o["a_up"] and o["a_up"].len, afire=o["a_fire"], push=o["push"] is not None,
@@ -192,7 +193,7 @@ def slice_wave(title, en, rdy, n, count=6):
 def figures():
     f = {}
     W3 = dict(axi3=True, lanes=2)
-    il = dict(cfg=W3, n=40, order=[0, 1, 0, 1], aw=[(1, Q(0x1000, 2, idv=1)), (2, Q(0x2000, 2, idv=2))])
+    il = dict(cfg=W3, n=44, order=[0, 1, 0, 1], aw=[(1, Q(0x1000, 2, idv=1)), (2, Q(0x2000, 2, idv=2))])
     p = Probe(wr_probe, aw=[(1, Q(0x1000, 2))], n=30, stall=lambda c, k: k == "mw" and c in (8, 9, 10))
     f["m01_serialize"] = doc(
         "MWF-01 Write beats are cut into slots; the W slice fills when the M side stalls", F, 20,
@@ -201,12 +202,15 @@ def figures():
         ["to W slice", bus("w_up_wdata", p.c("up")), bits("w_lane_beat_last", p.c("wl")), bits("w_up_wready", p.c("uprdy"))])
     p = Probe(wr_probe, **il)
     f["m01_lane_select"] = doc(
-        "MWF-02 AXI3: each beat goes to the lane of its WID; a burst is opened for the beat in the W stage", F, 27,
+        "MWF-02 AXI3: each beat goes to the buffer of its lane; a burst opens when all its beats are stored", F, 36,
         ["S side W", bits("i_axi_wvalid", p.c("wv")), bits("o_axi_wready", p.c("wr")), bus("i_axi_wid", p.c("wid"))],
         ["stages", bus("reg_wa_data", p.c("wa")), bits("reg_ws_valid", p.c("ws")), bus("reg_ws_lane", p.c("lane")),
          bus("reg_ws_slot", p.c("slot"))],
+        ["lane buffers", bus("gen_buf[0].w_buf_cnt", p.c("b0")), bus("gen_buf[1].w_buf_cnt", p.c("b1")),
+         bits("reg_bst_full[0]", p.c("f0")), bits("reg_bst_full[1]", p.c("f1"))],
         ["AW select", bits("u_lane.w_len_push", p.c("push")), bits("w_up_awvalid", p.c("av")),
-         bus("w_up_aw (address)", p.c("aa"))])
+         bus("w_up_aw (address)", p.c("aa"))],
+        ["to W slice", bits("w_up_wfire", p.c("fire")), bus("w_up_wid", p.c("upid"))])
     p = Probe(wr_probe, aw=[(1, Q(0x1000, 3, burst=FIXED))], n=30, bresp=[0, 2, 0])
     f["m01_resp_error"] = doc(
         "MWF-03 Error: SLVERR of the second of three bursts is kept until the last response", F, 27,

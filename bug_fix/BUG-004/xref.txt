@@ -1,0 +1,55 @@
+== w_up_wvalid: assign 1, connect 1, decl 1, read 1
+  m_vlsit_dns_wr_path.sv:201  decl    -                        logic                         w_up_wvalid;
+  m_vlsit_dns_wr_path.sv:385  assign  assign                   assign w_up_wvalid = reg_ws_valid & (|(reg_ws_lane & w_lane_beat_ok));
+  m_vlsit_dns_wr_path.sv:386  read    assign                   assign w_up_wfire  = w_up_wvalid & w_up_wready;
+  m_vlsit_dns_wr_path.sv:543  connect assign                   .i_up_valid  (w_up_wvalid),
+== w_up_wfire: assign 1, connect 1, decl 1, read 2
+  m_vlsit_dns_wr_path.sv:205  decl    -                        logic                         w_up_wfire;
+  m_vlsit_dns_wr_path.sv:386  assign  assign                   assign w_up_wfire  = w_up_wvalid & w_up_wready;
+  m_vlsit_dns_wr_path.sv:387  read    assign                   assign w_ws_done   = w_up_wfire & (reg_ws_slot_idx == reg_ws_slot_last);
+  m_vlsit_dns_wr_path.sv:415  read    p_ff_ws_slot             end else if (w_up_wfire) begin
+  m_vlsit_dns_wr_path.sv:502  connect assign                   .i_beat_fire  (w_up_wfire & reg_ws_lane[gen_idx]),
+== w_lane_beat_ok: connect 1, decl 1, read 2
+  m_vlsit_dns_wr_path.sv:168  decl    -                        logic [PARA_LANE_NUM-1:0]   w_lane_beat_ok;
+  m_vlsit_dns_wr_path.sv:330  read    assign                   reg_ws_lane & ~w_lane_beat_ok;
+  m_vlsit_dns_wr_path.sv:385  read    assign                   assign w_up_wvalid = reg_ws_valid & (|(reg_ws_lane & w_lane_beat_ok));
+  m_vlsit_dns_wr_path.sv:500  connect assign                   .o_beat_ok    (w_lane_beat_ok[gen_idx]),
+  NOTE: no assignment found; w_lane_beat_ok is an input or driven elsewhere
+== w_lane_open: assign 3, connect 1, decl 1
+  m_vlsit_dns_wr_path.sv:170  decl    -                        logic [PARA_LANE_NUM-1:0]   w_lane_open;
+  m_vlsit_dns_wr_path.sv:329  assign  assign                   assign w_lane_open = {PARA_LANE_NUM{reg_ws_valid & w_aw_empty & ~reg_open_valid}} &
+  m_vlsit_dns_wr_path.sv:361  assign  assign                   assign w_lane_open[0] = w_up_awready;
+  m_vlsit_dns_wr_path.sv:365  assign  assign                   assign w_lane_open[0] = 1'b1;
+  m_vlsit_dns_wr_path.sv:503  connect assign                   .i_bst_open   (w_lane_open[gen_idx]),
+== w_aw_empty: assign 2, decl 1, read 1
+  m_vlsit_dns_wr_path.sv:251  decl    p_ff_aw_data             logic                           w_aw_empty;
+  m_vlsit_dns_wr_path.sv:321  assign  assign                   assign w_aw_empty = ~o_axi_awvalid;
+  m_vlsit_dns_wr_path.sv:324  assign  assign                   assign w_aw_empty = 1'b1;
+  m_vlsit_dns_wr_path.sv:329  read    assign                   assign w_lane_open = {PARA_LANE_NUM{reg_ws_valid & w_aw_empty & ~reg_open_valid}} &
+== reg_open_valid: assign 2, decl 1, read 1
+  m_vlsit_dns_wr_path.sv:252  decl    p_ff_aw_data             logic                           reg_open_valid;
+  m_vlsit_dns_wr_path.sv:329  read    assign                   assign w_lane_open = {PARA_LANE_NUM{reg_ws_valid & w_aw_empty & ~reg_open_valid}} &
+  m_vlsit_dns_wr_path.sv:338  assign  p_ff_open_valid          reg_open_valid <= 1'b0;
+  m_vlsit_dns_wr_path.sv:340  assign  p_ff_open_valid          reg_open_valid <= w_up_awvalid & ~w_up_awready;
+== w_up_wdata: assign 2, decl 1, read 1
+  m_vlsit_dns_wr_path.sv:203  decl    -                        logic [PARA_AXI_M_DATA_W-1:0] w_up_wdata;
+  m_vlsit_dns_wr_path.sv:423  assign  p_com_slot_mux           w_up_wdata = '0;
+  m_vlsit_dns_wr_path.sv:426  assign  p_com_slot_mux           w_up_wdata = w_up_wdata | (reg_ws_data[idx*PARA_AXI_M_DATA_W +: PARA_AXI_M_DATA_W] &
+  m_vlsit_dns_wr_path.sv:545  read    assign                   .i_up_data   ({reg_ws_id, w_up_wdata, w_up_wstrb, |(reg_ws_lane & w_lane_beat_last)}),
+== w_up_wstrb: assign 2, decl 1, read 1
+  m_vlsit_dns_wr_path.sv:204  decl    -                        logic [LPARA_M_STRB_W-1:0]    w_up_wstrb;
+  m_vlsit_dns_wr_path.sv:424  assign  p_com_slot_mux           w_up_wstrb = '0;
+  m_vlsit_dns_wr_path.sv:428  assign  p_com_slot_mux           w_up_wstrb = w_up_wstrb | (reg_ws_strb[idx*LPARA_M_STRB_W +: LPARA_M_STRB_W] &
+  m_vlsit_dns_wr_path.sv:545  read    assign                   .i_up_data   ({reg_ws_id, w_up_wdata, w_up_wstrb, |(reg_ws_lane & w_lane_beat_last)}),
+== w_ws_done: assign 1, decl 1, read 2
+  m_vlsit_dns_wr_path.sv:186  decl    -                        logic                           w_ws_done;
+  m_vlsit_dns_wr_path.sv:387  assign  assign                   assign w_ws_done   = w_up_wfire & (reg_ws_slot_idx == reg_ws_slot_last);
+  m_vlsit_dns_wr_path.sv:388  read    assign                   assign w_ws_free   = ~reg_ws_valid | w_ws_done;
+  m_vlsit_dns_wr_path.sv:395  read    p_ff_ws_valid            reg_ws_valid <= w_ws_load | (reg_ws_valid & ~w_ws_done);
+== reg_ws_id: assign 1, decl 1, read 1
+  m_vlsit_dns_wr_path.sv:190  decl    -                        logic [PARA_AXI_ID_W-1:0]       reg_ws_id;
+  m_vlsit_dns_wr_path.sv:402  assign  p_ff_ws_data             reg_ws_id        <= w_ws_id;
+  m_vlsit_dns_wr_path.sv:545  read    assign                   .i_up_data   ({reg_ws_id, w_up_wdata, w_up_wstrb, |(reg_ws_lane & w_lane_beat_last)}),
+== parameter branches in m_vlsit_dns_slice.sv: lines 44
+== parameter branches in m_vlsit_dns_wr_path.sv: lines 237, 319, 359
+RESULT: 41 references in 9 files

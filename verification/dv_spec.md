@@ -4,7 +4,7 @@
 |---|---|
 | Document | dv_spec.md |
 | IP | AXI4 Downsizer, tops m_vlsit_axi4_downsizer and m_vlsit_axi3_downsizer, folder 034_AXI4_Downsizer |
-| Version | 0.2 |
+| Version | 0.3 |
 | Issue | as-built (after a regression) |
 | Date | 2026-12-25 |
 | Status | Draft for engineering review. No part of this document is a sign-off. |
@@ -12,7 +12,7 @@
 | Companion documents | sim/results/*.txt, waveforms_sim/waveform_compare.md, review_ledger.md, ../bug_report/vlsit_axi4_downsizer_rtl_generation.md |
 | Diagram source | docs/figures/dv_env.drawio, docs/figures/dv_structure.drawio |
 
-**How to read this document.** Every number comes from a file in `sim/results/` or from the specification version 0.2. Paths are relative to `verification/` unless they start with `rtl/` or `spec/`. Sections 1 to 8 describe the environment and the method, sections 9 to 11 give the tests and results, sections 12 and 13 list the gaps. The environment was written together with the RTL, so there was no separate design issue of this document.
+**How to read this document.** Every number comes from a file in `sim/results/` or from the specification version 0.3. Paths are relative to `verification/` unless they start with `rtl/` or `spec/`. Sections 1 to 8 describe the environment and the method, sections 9 to 11 give the tests and results, sections 12 and 13 list the gaps. The environment was written together with the RTL, so there was no separate design issue of this document.
 
 ## 1. Introduction
 
@@ -31,7 +31,7 @@ Out of scope: formal proof (no proof was run, gap G2), gate-level simulation (no
 | Key | Document |
 |---|---|
 | AXI | IHI 0022 Issue H.c, sections A3, A5, A7 |
-| HDS | spec/VLSIT_AXI4_DOWNSIZER_HDS/VLSIT_AXI4_DOWNSIZER_HDS.md version 0.2, sections 4, 10, 12, 15 and 19 |
+| HDS | spec/VLSIT_AXI4_DOWNSIZER_HDS/VLSIT_AXI4_DOWNSIZER_HDS.md version 0.3, sections 4, 10, 12, 15 and 19 |
 | PLAN | Test plan in section 15.2 of the HDS |
 
 ### 1.4 Abbreviations
@@ -261,22 +261,22 @@ One test uses one DUT instance, one clock and one reset. The frequency has no me
 | File | Lines | Role |
 |---|---|---|
 | env/dns_ref_pkg.sv | 104 | Reference package: expected bursts, slots and responses |
-| env/tb_dns.sv | 1003 | Testbench top with models, scoreboard and coverage counters |
-| tests/dns_tests.svh | 287 | TEST-001 to TEST-019 |
+| env/tb_dns.sv | 1005 | Testbench top with models, scoreboard and coverage counters |
+| tests/dns_tests.svh | 297 | TEST-001 to TEST-019 |
 | tests/dns_axi_chk.sv | 266 | 35 AXI protocol assertions, one instance for each side |
 | tests/dns_bind_chk.sv | 53 | Bound checks of queues, slot range and FSM |
 | tests/tb_dns_split.sv | 161 | TEST-020, splitter alone |
 | tests/tb_dns_replay.sv | 193 | Cycle-exact comparison with the model |
 | tests/run_sim.py | 236 | Build and run |
-| tests/run_mutants.py | 121 | Fault detection, 22 faults |
+| tests/run_mutants.py | 123 | Fault detection, 23 faults |
 | tests/compare_waves.py | 127 | Compares the dumps of the replay with the figures |
 | tests/trace.vlt | 5 | Signals left out of the waveforms |
-| models/dns_cycle_model.py | 377 | Cycle model of the IP |
-| models/check_model.py | 311 | Checks of the model |
-| models/check_mutants.py | 51 | Faults in the model |
+| models/dns_cycle_model.py | 411 | Cycle model of the IP |
+| models/check_model.py | 319 | Checks of the model |
+| models/check_mutants.py | 52 | Faults in the model |
 | models/gen_replay.py | 142 | Vectors for the replay |
 | models/gen_waveforms.py | 341 | Figures of the TOP specification |
-| models/gen_module_waveforms.py | 282 | Figures of the module specifications |
+| models/gen_module_waveforms.py | 286 | Figures of the module specifications |
 
 Targets: `run_sim.py regress`, `one`, `split`, `waves`, `replay`; `run_mutants.py`.
 
@@ -352,7 +352,7 @@ Prerequisites: Python 3; the OSS CAD Suite with OSS_CAD_SUITE set to its folder;
 
 **Internal diagram.** Not needed: one process without internal queues.
 
-**Limitations.** TEST-013 runs only in AXI3 builds, TEST-017 only with a slice off, TEST-019 only with all slices on.
+**Limitations.** TEST-013 runs only in AXI3 builds and includes a subordinate that gives AWREADY only after the complete burst (BUG-004), TEST-017 only with a slice off, TEST-019 only with all slices on.
 
 ### 5.3 dns_ref_pkg: reference model
 
@@ -460,7 +460,7 @@ Prerequisites: Python 3; the OSS CAD Suite with OSS_CAD_SUITE set to its folder;
 
 **Ports or interface.** Option `--out`.
 
-**Behaviour.** It copies the RTL, adds 22 faults that a plusarg selects, and runs the test of each fault with three seeds without and with the fault.
+**Behaviour.** It copies the RTL, adds 23 faults that a plusarg selects, and runs the test of each fault with three seeds without and with the fault.
 
 **Internal diagram.** Not needed: one process without internal queues.
 
@@ -629,8 +629,8 @@ The runner prints one line for each configuration and seed. Logs are in the work
 
 | Oracle part | Qualification (without the DUT where possible) | Result and date |
 |---|---|---|
-| Cycle model | check_model.py traffic, nine configurations, and check_mutants.py with 11 faults | After the corrections of BUG-002 and BUG-003: seed set 1 passed in all nine configurations and 11 of 11 faults were detected, 2026-12-25 |
-| All checks and tests | run_mutants.py, 22 faults in the RTL, three seeds | 22 of 22 detected, 2026-12-25 |
+| Cycle model | check_model.py traffic, nine configurations, and check_mutants.py with 12 faults | After the corrections of BUG-002 to BUG-004: seed sets 1 to 3 passed in all configurations, with a subordinate that waits for the complete burst before AWREADY included, and 12 of 12 faults were detected, 2026-12-25 |
+| All checks and tests | run_mutants.py, 23 faults in the RTL, three seeds | 23 of 23 detected, 2026-12-25 |
 
 ### 8.3 Allowance rule
 
@@ -692,7 +692,7 @@ The last-but-two column names the fault of `sim/results/mutants.txt` that qualif
 | TEST-010 | TEST-010 | Exclusive pairs of 1 to 128 bytes, INCR and WRAP, single FIXED; AXI3 locked accesses | C01, C02, C09, C11, C03, C04, C07, C10, C18, C19 | REQ-FUNC-011 | tb_dns | fault 10 | `waveforms_tests/TEST-010.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-011 | TEST-011 | Same and changing IDs, queue full | C14 to C17, C26, C01, C02, C11, C12, C19 | REQ-FUNC-019, REQ-FUNC-020, REQ-PARAM-003 | tb_dns | fault 11 | `waveforms_tests/TEST-011.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-012 | TEST-012 | Every pair of responses in every position | C09, C11, C12, C07, C10, C01 to C04, C19 | REQ-FUNC-016, REQ-FUNC-018, REQ-ERR-001, REQ-ERR-002, REQ-ERR-003 | tb_dns | fault 12 | `waveforms_tests/TEST-012.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
-| TEST-013 | TEST-013 | AXI3 writes with 1 to 4 interleaved streams, lanes full | C03, C06, C25, C26, C01, C04, C05, C11, C18, C19 | REQ-FUNC-008, REQ-FUNC-021, REQ-FUNC-022, REQ-FUNC-023, REQ-FUNC-024, REQ-PARAM-005 | tb_dns | fault 13 | `waveforms_tests/TEST-013.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
+| TEST-013 | TEST-013 | AXI3 writes with 1 to 4 interleaved streams, lanes full; AWREADY only after the complete burst | C03, C06, C25, C26, C01, C04, C05, C11, C18, C19 | REQ-FUNC-008, REQ-FUNC-021, REQ-FUNC-022, REQ-FUNC-023, REQ-FUNC-024, REQ-PARAM-005 | tb_dns | fault 13, 23 | `waveforms_tests/TEST-013.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-014 | TEST-014 | Reset at start and in the middle of traffic | C20, C21, C01 to C05, C07 to C13, C18, C19 | REQ-IF-004, REQ-RESET-001, REQ-RESET-002 | tb_dns | fault 14 | `waveforms_tests/TEST-014.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-015 | TEST-015 | Back-to-back bursts without stalls; single transactions | C23, C24, C01 to C05, C07, C11, C18, C19 | REQ-PERF-001, REQ-PERF-002, REQ-PERF-003 | tb_dns | fault 15 | `waveforms_tests/TEST-015.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-016 | TEST-016 | Extreme widths, address 12 and 64, ID 1 and 32, burst depth 2 | C01 to C05, C07 to C13, C18, C19 | REQ-PARAM-001 to REQ-PARAM-005 | tb_dns | fault 16 | `waveforms_tests/TEST-016.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
@@ -711,9 +711,9 @@ The last-but-two column names the fault of `sim/results/mutants.txt` that qualif
 | TEST-020 (`sim/results/split.txt`) | 2026-12-25 | 2 | 2 | 0 | 0 |
 | Replay, 18 figures and 24 random files (`sim/results/replay.txt`) | 2026-12-25 | 42 | 42 | 0 | 0 |
 | Figures against dumps (`waveforms_sim/waveform_compare.md`) | 2026-12-25 | 18 | 18 | 0 | 0 |
-| Fault detection (`sim/results/mutants.txt`) | 2026-12-25 | 22 | 22 | 0 | 0 |
+| Fault detection (`sim/results/mutants.txt`) | 2026-12-25 | 23 | 23 | 0 | 0 |
 
-The regression simulated 7,257,367 clock cycles.
+The regression simulated 7,416,452 clock cycles.
 
 ### 10.2 Failing tests
 
@@ -735,7 +735,7 @@ The regression simulated 7,257,367 clock cycles.
 
 ### 12.1 Inconsistencies between files
 
-Compared: specification 0.2, tests, runner, results.
+Compared: specification 0.3, tests, runner, results.
 
 1. Section 15.3 of the specification asks for bind files for SVA-002 and SVA-004 to SVA-009. The testbench checks these rules in the scoreboard at the pins (DEC-017, confirmed on 2026-12-25).
 2. Section 15.3 asks for covergroups. The testbench has counters, because the simulator flow has no coverage database (DEC-017, confirmed on 2026-12-25).
@@ -750,13 +750,11 @@ Compared: specification 0.2, tests, runner, results.
 | G3 | No gate-level simulation and no timing analysis | Frequency is not shown; the logic depth is measured without a library |
 | G4 | No code coverage | Unreached code would not be reported |
 | G5 | The engineer has not reviewed the tests and waveforms | See `review_ledger.md` |
-| G6 | AXI3 subordinate that waits for the complete burst before AWREADY | Known stop of the write path; the user accepted the limit on 2026-12-25 (BUG-004, DEP-003). Not in the regression |
 
 ## 13. Risks, open questions and recommendations
 
 | Item | Risk, question or recommendation | Options | Owner |
 |---|---|---|---|
-| DEP-003 | Check that each AXI3 subordinate with interleaved write data does not wait for the complete burst before AWREADY. Limit accepted on 2026-12-25 (BUG-004) | Another subordinate, or write data without interleaving | Integrator |
 | Formal | Prove the splitter, the slice and the queues | Run the plan of specification 15.4 with a formal tool | User |
 | Second simulator | Run the tests with a four-state simulator | Any simulator with SystemVerilog support | User |
 | Code coverage | Choose a metric and a target | Line and branch coverage of Verilator | User |
@@ -765,7 +763,7 @@ Compared: specification 0.2, tests, runner, results.
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.2 | pending | pending | pending | Engineer review has not been done |
+| as-built | 0.3 | pending | pending | pending | Engineer review has not been done |
 
 ## Appendix A - Reproduction
 

@@ -25,7 +25,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-001 | Repeat counter wraps below 0 after a WRAP of two segments | Critical | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | AXI4 write data can leave before their AWVALID when AWREADY is low | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-003 | AXI3 WREADY accepts one beat without a pending write | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-004 | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | Update document | Update document | Closed |
+| BUG-004 | AXI3 write path stops when a subordinate wants the complete burst before AWREADY | Medium | Specification ambiguity | Fix RTL | Fix RTL | Open |
 
 ## 2. Summary
 
@@ -38,7 +38,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 0 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 4 |
-| Closed | 4 |
+| Closed | 3 |
 
 ## 3. Bugs
 
@@ -142,21 +142,21 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Testcase | TEST-018, AXI3 configurations, with the subordinate mode `aw_after_w = 1` |
 | Seed | several, not kept |
 | Log | not kept; the random tests now use the mode `aw_after_w = 2` |
-| Reproduction | Set `aw_after_w = 1` in an AXI3 random batch with two interleaved IDs |
+| Reproduction | TEST-013 on the unmodified RTL with CFG-AXI3-DEF and CFG-AXI3-IL4, seeds 1 to 3: `python tests/run_sim.py one CFG-AXI3-DEF --test 13 --seed 1`. The test sets `aw_after_w = 1` |
 | Symptom | The M-side AW of burst A waits for AWREADY. The W stage holds a beat of ID B, whose burst cannot be offered yet. No channel moves |
 | Expected | REQ-FUNC-015 and REQ-FUNC-022 are kept, and the transfer finishes |
-| Root-cause analysis | The M side has one AW channel. If AWREADY for burst A needs all data of A, the interleaved beat of B blocks W, and B cannot show its AW because A occupies the channel. This follows from REQ-FUNC-015 together with REQ-FUNC-022, not from a coding error |
-| Evidence | HANG report of the testbench in both observed cases; waiting only for the first WVALID (`aw_after_w = 2`) passes in all AXI3 configurations, `verification/sim/results/regression.txt` |
+| Root-cause analysis | `rtl/common/m_vlsit_dns_wr_path.sv` before the fix: a burst was opened as soon as its first beat was in the W stage, while its other beats were still on the S side. The M side has one AW channel. When AWREADY for burst A needs all data of A, an interleaved beat of B sits in the W stage in front of the data of A, and B cannot show its AW because A occupies the channel |
+| Evidence | `bug_fix/BUG-004/runs.json`: before_CFG-AXI3-DEF_t13_s1 to s3 and before_CFG-AXI3-IL4_t13_s1 to s3 FAIL (HANG); the after_ runs with the same configurations and seeds PASS; 75 of 75 runs after the fix PASS. Full regression 54 of 54, fault 23 detected with 2 of 3 seeds (`verification/sim/results`) |
 | Classification | Specification ambiguity |
 | Confidence | FACT |
 | Severity | Medium: only the AXI3 top with interleaved write data and such a subordinate. The AXI4 top is not affected |
-| Proposed action | Update document: keep the RTL and accept the integration limit DEP-003 of the specification. The other way is to hold interleaved beats until AWREADY, which costs latency or a data buffer |
-| Conclusion | IHI 0022 A3.3.1 lets a subordinate wait for WVALID before AWREADY. It does not name a wait for the complete burst. The author recommends to accept DEP-003 |
-| Engineer Confirmation | Update document |
+| Proposed action | Fix RTL: a buffer of 16 M-side beats for each lane when the interleave depth is above 1. A burst opens when all its beats are inside the IP (DEC-018, specification 0.3) |
+| Conclusion | IHI 0022 A3.3.1 lets a subordinate wait for WVALID before AWREADY. With the fix, the data of an open burst never wait for the S side, so also a wait for the complete burst cannot stop the write path. Cost in the default AXI3 configuration: 1,179 more flops and the time to collect one burst |
+| Engineer Confirmation | Fix RTL |
 | Engineer | User (decision in chat) |
 | Date | 2026-12-25 |
-| Resolution | "Giữ nguyên RTL". The limit is DEP-003 of the specification, revision 0.2, and is stated in README.md. The RTL is not changed |
-| Status | Closed |
+| Resolution | 2026-12-25, first decision: "Giữ nguyên RTL" (DEP-003). Changed the same day: "Approve the fix", option A of `bug_fix/BUG-004/fix_plan.md`. RTL, tests and specification 0.3 are changed. Commit: pending |
+| Status | Open |
 
 ## 4. Closing rules
 

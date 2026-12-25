@@ -102,7 +102,21 @@
       "row": 1,
       "col": 2,
       "row_name": "AW select (function)",
-      "function": "Chooses the lane that drives the address channel. In the AXI3 profile it opens a burst for the beat in the W stage only.",
+      "function": "Chooses the lane that drives the address channel. In the AXI3 profile it opens a burst when all its beats are stored, with round robin between the lanes.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "BUF",
+      "label": [
+        "Lane buffers",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 2,
+      "row_name": "Lane buffers (function)",
+      "function": "AXI3 profile with two or more lanes: one queue of 16 narrow beats for each lane, and a flag for a complete burst. In the other configurations the beats pass directly.",
       "source": "Section 4.1",
       "block_type": "function"
     },
@@ -127,7 +141,7 @@
       ],
       "width": 220,
       "row": 2,
-      "col": 2,
+      "col": 3,
       "row_name": "u_w_slice (m_vlsit_dns_slice)",
       "function": "Optional register slice of the data channel.",
       "source": "Section 4.1"
@@ -176,8 +190,22 @@
       "dst_side": "L"
     },
     {
-      "id": "WUP",
+      "id": "SER",
       "src": "WS",
+      "src_side": "R",
+      "dst": "BUF",
+      "dst_side": "L"
+    },
+    {
+      "id": "FULL",
+      "src": "BUF",
+      "src_side": "T",
+      "dst": "AS",
+      "dst_side": "B"
+    },
+    {
+      "id": "WUP",
+      "src": "BUF",
       "src_side": "R",
       "dst": "SLW",
       "dst_side": "L"
@@ -279,14 +307,14 @@
       "name": "Slots of the next beat and M-side beat count",
       "category": "custom",
       "active": "lane -> W stages",
-      "signals": "w_lane_ent, w_lane_more, w_lane_first, w_lane_last, w_lane_beat_ok, w_lane_beat_last; back: w_ws_load, w_ws_lane, w_up_wfire"
+      "signals": "w_lane_ent, w_lane_more, w_lane_first, w_lane_last, w_lane_beat_ok, w_lane_beat_last; back: w_ws_load, w_ws_lane, w_lane_fire"
     },
     {
       "id": "BST",
       "name": "M-side burst",
       "category": "custom",
       "active": "lane -> AW select",
-      "signals": "w_lane_bst_valid, w_lane_bst; back: w_lane_open, w_up_awready"
+      "signals": "w_lane_bst_valid, w_lane_bst; w_lane_pend; back: w_lane_open, w_up_awready"
     },
     {
       "id": "AWU",
@@ -296,11 +324,25 @@
       "signals": "w_up_awvalid, w_up_awready, w_up_aw"
     },
     {
+      "id": "SER",
+      "name": "Narrow write beat of the W stage",
+      "category": "custom",
+      "active": "W stages -> Lane buffers",
+      "signals": "w_ser_fire, w_ser_data, w_ser_strb, reg_ws_lane; back: w_buf_full"
+    },
+    {
+      "id": "FULL",
+      "name": "Complete burst of a lane",
+      "category": "custom",
+      "active": "Lane buffers -> AW select",
+      "signals": "reg_bst_full"
+    },
+    {
       "id": "WUP",
       "name": "Narrow write beat",
       "category": "custom",
-      "active": "W stages -> u_w_slice",
-      "signals": "w_up_wvalid, w_up_wready, w_up_wdata, w_up_wstrb, w_lane_beat_last, reg_ws_id"
+      "active": "Lane buffers -> u_w_slice",
+      "signals": "w_up_wvalid, w_up_wready, w_up_wdata, w_up_wstrb, w_up_wlast, w_up_wid"
     },
     {
       "id": "RSP",

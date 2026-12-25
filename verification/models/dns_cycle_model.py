@@ -154,6 +154,8 @@ class Lane:
         self.brem = 0
         self.resp = EXOKAY
         self.pushed = False
+        self.buf = deque()        # stored M-side beats, AXI3 with two or more lanes (DEC-018)
+        self.full = False         # a burst waits and all its beats are in the IP
 
 
 class Downsizer:
@@ -164,6 +166,7 @@ class Downsizer:
         self.axi3, self.max_beats = axi3, 16 if axi3 else 256
         self.wd, self.rd, self.bd, self.nl = wr_depth, rd_depth, burst_depth, lanes
         self.sl = {c: Slice(c in slices) for c in "AWBRr"}  # AW W B AR(R) R(r)
+        self.store = axi3 and lanes > 1
         self.reset()
 
     def reset(self):
@@ -175,6 +178,7 @@ class Downsizer:
         self.lanes = [Lane(self) for _ in range(self.nl)]
         self.wa = self.ws = None
         self.opn = None
+        self.rr = 0               # first lane of the next round-robin search
         self.rid, self.rcnt = None, 0
         self.rsplit = Split(self)
         self.rq = deque()
@@ -195,8 +199,17 @@ class Downsizer:
         o["sb"] = self.sl["B"].valid(b_up)
         # W: M-side beat from the W stage
         w_rdy = self.sl["W"].ready(i["mw_rdy"], run)
-        mw = None
-        if self.ws:
+        mw, o["w_lane"] = None, None
+        if self.store:            # only the lane with the open burst sends, from its buffer
+            for n, ln in enumerate(self.lanes):
+                rem = ln.brem or (ln.lenq[0] if ln.lenq else 0)
+                if rem:
+                    assert o["w_lane"] is None
+                    o["w_lane"] = n
+                    if ln.buf:
+                        mw = (ln.id, *ln.buf[0], rem == 1)
+        elif self.ws:
+            o["w_lane"] = self.ws[4]
             d, st, k, kl, li, wid = self.ws
             ln = self.lanes[li]
             # the newest burst may be hidden in the skid register of the AW slice (REQ-FUNC-015)
@@ -206,7 +219,11 @@ class Downsizer:
                 mw = (wid, d[k], st[k], rem == 1)
         o["w_up"], o["w_fire"] = mw, mw is not None and w_rdy
         o["mw"] = self.sl["W"].valid(mw)
-        ws_done = o["w_fire"] and self.ws[2] == self.ws[3]
+        if self.store:            # a slot leaves the W stage when the buffer of its lane has room
+            o["ser"] = self.ws is not None and len(self.lanes[self.ws[4]].buf) < self.max_beats
+        else:
+            o["ser"] = o["w_fire"]
+        ws_done = o["ser"] and self.ws[2] == self.ws[3]
         ws_free = self.ws is None or ws_done
         pend = any(l.q for l in self.lanes)
         if self.axi3:
@@ -230,6 +247,12 @@ class Downsizer:
         if self.axi3:
             if self.opn is not None:
                 sel = self.opn
+            elif self.store:
+                if self.sl["A"].out is None and o["w_lane"] is None:
+                    order = [*range(self.rr, self.nl), *range(self.rr)]
+                    li = next((n for n in order if self.lanes[n].full), None)
+                    if li is not None:
+                        sel, o["push"] = li, li
             elif self.ws:
                 li = self.ws[4]
                 ln = self.lanes[li]
@@ -286,6 +309,8 @@ class Downsizer:
 
     # -- clock edge ----------------------------------------------------------
     def step(self, i, o):
+        pend = [bool(l.split.out()) and not l.pushed and len(l.lenq) < self.bd and len(l.respq) < self.bd
+                and l.split.out()[0].len for l in self.lanes]      # AWLEN of the waiting burst or False
         # B
         if i["b"] is not None and o["b_rdy"]:
             ln = self._lane(i["b"][0])
@@ -297,8 +322,14 @@ class Downsizer:
         self.sl["B"].step(o["b_up"], o["b_up"] is not None and o["b_rdy"], i["sb_rdy"])
         # M-side W and the W stage
         if o["w_fire"]:
-            ln = self.lanes[self.ws[4]]
+            ln = self.lanes[o["w_lane"]]
             ln.brem = (ln.brem or ln.lenq.popleft()) - 1
+            if self.store:
+                ln.buf.popleft()
+        if o["ser"]:
+            if self.store:
+                d, st, k = self.ws[:3]
+                self.lanes[self.ws[4]].buf.append((d[k], st[k]))
             self.ws = None if o["ws_done"] else self.ws[:2] + (self.ws[2] + 1,) + self.ws[3:]
         self.sl["W"].step(o["w_up"], o["w_fire"], i["mw_rdy"])
         w_in = i["w"] if o["w_rdy"] else None
@@ -310,6 +341,8 @@ class Downsizer:
                 self.wa = w_in
         elif w_in:
             self._load_ws(w_in, 0)
+        for k, (l, n) in enumerate(zip(self.lanes, pend)):     # stored beats and a beat that is still in the W stage
+            l.full = n is not False and len(l.buf) + (self.ws is not None and self.ws[4] == k) > n
         # AW split
         if o["push"] is not None:
             ln = self.lanes[o["push"]]
@@ -319,6 +352,7 @@ class Downsizer:
             ln.pushed = True
             if self.axi3:
                 self.opn = o["push"]
+                self.rr = (o["push"] + 1) % self.nl
         if o["a_fire"]:
             self.lanes[o["a_sel"]].pushed = False
             self.opn = None

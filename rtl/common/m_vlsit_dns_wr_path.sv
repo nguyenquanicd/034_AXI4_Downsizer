@@ -8,11 +8,14 @@
  *                AW select, B routing, the write lanes and the slices of the AW, W and B
  *                channels. AXI4 (PARA_AXI3_EN = 0) has one lane, and a request with another ID
  *                waits (DEC-005). AXI3 (PARA_AXI3_EN = 1) has one lane for each interleaved
- *                stream, a second W stage that finds the lane of the WID, and opens a burst only
- *                for the beat in the W stage, so that the first data beats follow the order of
- *                the addresses (DEC-008). The subordinate side WLAST is not used: the end of a
- *                burst comes from the counters (REQ-FUNC-017, DEC-009). Payload registers have no
- *                reset and are used only while their valid flag is 1.
+ *                stream, a second W stage that finds the lane of the WID. With two or more lanes,
+ *                each lane stores its narrow beats, and a burst opens only when all its beats are
+ *                stored; the bursts are then sent one after the other, so a subordinate that
+ *                waits for the complete burst before AWREADY cannot stop the write path (DEC-018,
+ *                BUG-004). With one lane, a burst opens for the beat in the W stage (DEC-008).
+ *                The subordinate side WLAST is not used: the end of a burst comes from the
+ *                counters (REQ-FUNC-017, DEC-009). Payload registers have no reset and are used
+ *                only while their valid flag is 1.
  */
 `timescale 1ns/1ps
 module m_vlsit_dns_wr_path #(
@@ -78,6 +81,9 @@ module m_vlsit_dns_wr_path #(
   localparam logic [31:0] LPARA_ATTR_W = PARA_AXI_ADDR_W + PARA_AXI_LEN_W + PARA_AXI_LOCK_W + 5,
   localparam logic [31:0] LPARA_AW_W = LPARA_ATTR_W + LPARA_SIDE_W,
   localparam logic [31:0] LPARA_W_W = PARA_AXI_ID_W + PARA_AXI_M_DATA_W + LPARA_M_STRB_W + 1,
+  localparam logic [31:0] LPARA_BUF_DEPTH = 32'd1 << PARA_AXI_LEN_W,
+  localparam logic [31:0] LPARA_BUF_W = PARA_AXI_M_DATA_W + LPARA_M_STRB_W,
+  localparam logic [31:0] LPARA_LEN_LSB = PARA_AXI_LOCK_W + 5,
   localparam logic [31:0] LPARA_B_W = PARA_AXI_ID_W + LPARA_RESP_W
 ) (
   // Clock and reset
@@ -169,6 +175,8 @@ module m_vlsit_dns_wr_path #(
   logic [PARA_LANE_NUM-1:0]   w_lane_beat_last;
   logic [PARA_LANE_NUM-1:0]   w_lane_open;
   logic                       w_aw_hidden;
+  logic [PARA_LANE_NUM-1:0]   w_lane_pend;
+  logic [PARA_LANE_NUM-1:0]   w_lane_fire;
   logic [PARA_LANE_NUM-1:0]   w_lane_bst_valid;
   logic [LPARA_AW_W-1:0]      w_lane_bst [PARA_LANE_NUM-1:0];
   logic [PARA_LANE_NUM-1:0]   w_lane_resp;
@@ -178,7 +186,6 @@ module m_vlsit_dns_wr_path #(
   // Internal signal declarations: W stage
   logic                           w_ws_load;
   logic [PARA_LANE_NUM-1:0]       w_ws_lane;
-  logic [PARA_AXI_ID_W-1:0]       w_ws_id;
   logic [PARA_AXI_S_DATA_W-1:0]   w_ws_data;
   logic [LPARA_S_STRB_W-1:0] w_ws_strb;
   logic [LPARA_SLOT_W-1:0]        w_ws_first;
@@ -186,13 +193,14 @@ module m_vlsit_dns_wr_path #(
   logic                           w_ws_done;
   logic                           w_ws_free;
   logic                           reg_ws_valid;
-  logic [PARA_LANE_NUM-1:0]       reg_ws_lane;
-  logic [PARA_AXI_ID_W-1:0]       reg_ws_id;
   logic [PARA_AXI_S_DATA_W-1:0]   reg_ws_data;
   logic [LPARA_S_STRB_W-1:0] reg_ws_strb;
   logic [LPARA_RATIO-1:0]         reg_ws_slot;
   logic [LPARA_SLOT_W-1:0]        reg_ws_slot_idx;
   logic [LPARA_SLOT_W-1:0]        reg_ws_slot_last;
+  logic [PARA_AXI_M_DATA_W-1:0]   w_ser_data;
+  logic [LPARA_M_STRB_W-1:0]      w_ser_strb;
+  logic                           w_ser_fire;
 
   // Internal signal declarations: slice inputs
   logic                         w_up_awvalid;
@@ -202,6 +210,8 @@ module m_vlsit_dns_wr_path #(
   logic                         w_up_wready;
   logic [PARA_AXI_M_DATA_W-1:0] w_up_wdata;
   logic [LPARA_M_STRB_W-1:0]    w_up_wstrb;
+  logic [PARA_AXI_ID_W-1:0]     w_up_wid;
+  logic                         w_up_wlast;
   logic                         w_up_wfire;
   logic                         w_up_bvalid;
   logic [1:0]                   w_up_bresp;
@@ -310,7 +320,6 @@ module m_vlsit_dns_wr_path #(
     // Input of the W stage: the beat of the W input stage.
     assign w_ws_load = w_wa_move;
     assign w_ws_lane = w_wa_lane;
-    assign w_ws_id   = reg_wa_id;
     assign w_ws_data = reg_wa_data;
     assign w_ws_strb = reg_wa_strb;
 
@@ -324,10 +333,129 @@ module m_vlsit_dns_wr_path #(
       assign w_aw_empty = 1'b1;
     end
 
-    // AW select, permission: a lane may open a burst when the beat in the W stage belongs to it,
-    // it has no open burst, and no other burst waits for the AW channel.
-    assign w_lane_open = {PARA_LANE_NUM{reg_ws_valid & w_aw_empty & ~reg_open_valid}} &
-                         reg_ws_lane & ~w_lane_beat_ok;
+    if (PARA_LANE_NUM > 1) begin : gen_store
+      // Internal signal declarations of the lane buffers. One buffer holds the longest burst.
+      logic [PARA_LANE_NUM-1:0] reg_ws_lane;
+      logic [PARA_LANE_NUM-1:0] w_buf_full;
+      logic [PARA_LANE_NUM-1:0] w_buf_empty;
+      logic [LPARA_BUF_W-1:0]   w_buf_data [PARA_LANE_NUM-1:0];
+      logic [PARA_LANE_NUM-1:0] w_buf_push;
+      logic [PARA_LANE_NUM-1:0] w_ws_nxt;
+      logic [PARA_LANE_NUM-1:0] reg_bst_full;
+      logic [PARA_LANE_NUM-1:0] w_bst_high;
+      logic [PARA_LANE_NUM-1:0] w_bst_from;
+      logic [PARA_LANE_NUM-1:0] w_bst_pick;
+      logic [PARA_LANE_NUM-1:0] reg_rr_mask;
+
+      // Lane of the W stage (one-hot): resetless, used only while reg_ws_valid is 1.
+      always_ff @(posedge i_clk_axi) begin : p_ff_ws_lane
+        if (w_ws_load)
+          reg_ws_lane <= w_ws_lane;
+      end
+
+      // Lane buffers: the W stage writes each narrow beat into the buffer of its lane, also while
+      // no burst of the lane is open. So a beat never blocks the beats of another ID behind it.
+      for (genvar gen_idx = 0; gen_idx < PARA_LANE_NUM; gen_idx++) begin : gen_buf
+        // Stored beats, stored beats after this cycle, and length of the burst that waits
+        logic [PARA_AXI_LEN_W:0]   w_buf_cnt;
+        logic [PARA_AXI_LEN_W:0]   w_buf_cnt_nxt;
+        logic [PARA_AXI_LEN_W-1:0] w_bst_len;
+
+        // Push of this lane, and the count for the next cycle.
+        assign w_buf_push[gen_idx] = w_ser_fire & reg_ws_lane[gen_idx];
+        assign w_buf_cnt_nxt = $bits(w_buf_cnt_nxt)'(w_buf_cnt + $bits(w_buf_cnt)'(w_buf_push[gen_idx]) -
+                                                     $bits(w_buf_cnt)'(w_lane_fire[gen_idx]));
+
+        // AWLEN field of the burst that the lane wants to send.
+        assign w_bst_len = w_lane_bst[gen_idx][LPARA_LEN_LSB +: PARA_AXI_LEN_W];
+
+        // W stage in the next cycle: 1 when it will hold a beat of this lane.
+        assign w_ws_nxt[gen_idx] = (reg_wa_valid & w_wa_lane[gen_idx] & w_ws_free) |
+                                   (reg_ws_valid & ~w_ws_done & reg_ws_lane[gen_idx]);
+
+        // Complete burst flag: 1 when a burst waits and all its beats are in the buffer, or only
+        // the last one is still in the W stage. That beat needs nothing but room in this buffer,
+        // so the burst never waits for the S side. The flag is a register to keep the path to the
+        // AW channel short. While a burst of this lane is being sent, its remaining beats are
+        // also counted, but then no lane can open a burst. Reset to 0.
+        always_ff @(posedge i_clk_axi, negedge i_rst_n_axi) begin : p_ff_bst_full
+          if (!i_rst_n_axi)
+            reg_bst_full[gen_idx] <= 1'b0;
+          else
+            reg_bst_full[gen_idx] <= w_lane_pend[gen_idx] &
+                                     ((w_buf_cnt_nxt > {1'b0, w_bst_len}) |
+                                      ((w_buf_cnt_nxt == {1'b0, w_bst_len}) & w_ws_nxt[gen_idx]));
+        end
+
+        m_vlsit_sfifo_1clk #(
+          .PARA_SFIFO_DEPTH  (LPARA_BUF_DEPTH),
+          .PARA_SFIFO_DATA_W (LPARA_BUF_W)
+        ) u_buf_fifo (
+          .i_clk_fifo   (i_clk_axi),
+          .i_rst_n_fifo (i_rst_n_axi),
+          .i_wr_en      (w_buf_push[gen_idx]),
+          .i_wr_data    ({w_ser_data, w_ser_strb}),
+          .o_full       (w_buf_full[gen_idx]),
+          .i_rd_en      (w_lane_fire[gen_idx]),
+          .o_rd_data    (w_buf_data[gen_idx]),
+          .o_empty      (w_buf_empty[gen_idx]),
+          .o_count      (w_buf_cnt)
+        );
+      end
+
+      // AW select, round robin: the first lane with a complete burst above the lane that was
+      // served last, else the first one from lane 0 (one-hot, lowest bit of the candidates).
+      assign w_bst_high = reg_bst_full & reg_rr_mask;
+      assign w_bst_from = (w_bst_high != '0) ? w_bst_high : reg_bst_full;
+      assign w_bst_pick = w_bst_from & $bits(w_bst_pick)'(~w_bst_from + 1'b1);
+
+      // AW select, permission: the AW channel is free and no burst is being sent on the W channel.
+      assign w_lane_open = w_bst_pick &
+                           {PARA_LANE_NUM{w_aw_empty & ~reg_open_valid & ~(|w_lane_beat_ok)}};
+
+      // Round-robin mask: 1 for the lanes above the lane that opened the last burst. Reset to 0.
+      always_ff @(posedge i_clk_axi, negedge i_rst_n_axi) begin : p_ff_rr_mask
+        if (!i_rst_n_axi)
+          reg_rr_mask <= '0;
+        else if (w_lane_open != '0)
+          reg_rr_mask <= ~(w_lane_open | $bits(reg_rr_mask)'(w_lane_open - 1'b1));
+      end
+
+      // W stage: a slot leaves when the buffer of its lane has room. The W slice gets the beats of
+      // the only open burst.
+      assign w_ser_fire  = reg_ws_valid & ~(|(reg_ws_lane & w_buf_full));
+      assign w_up_wvalid = |(w_lane_beat_ok & ~w_buf_empty);
+      assign w_lane_fire = w_lane_beat_ok & {PARA_LANE_NUM{w_up_wfire}};
+      assign w_up_wlast  = |(w_lane_beat_ok & w_lane_beat_last);
+
+      // W payload select: AND-OR with the one-hot lane of the open burst.
+      always_comb begin : p_com_buf_mux
+        w_up_wdata = '0;
+        w_up_wstrb = '0;
+        w_up_wid   = '0;
+        for (int idx = 0; idx < PARA_LANE_NUM; idx++) begin
+          w_up_wdata = w_up_wdata | (w_buf_data[idx][LPARA_M_STRB_W +: PARA_AXI_M_DATA_W] &
+                                     {PARA_AXI_M_DATA_W{w_lane_beat_ok[idx]}});
+          w_up_wstrb = w_up_wstrb | (w_buf_data[idx][0 +: LPARA_M_STRB_W] &
+                                     {LPARA_M_STRB_W{w_lane_beat_ok[idx]}});
+          w_up_wid   = w_up_wid | (w_lane_id[idx] & {PARA_AXI_ID_W{w_lane_beat_ok[idx]}});
+        end
+      end
+    end else begin : gen_direct
+      // One lane: no beat of another ID can be between the beats of a burst, so nothing is stored.
+      // A burst opens when its first beat is in the W stage and the AW channel is free.
+      assign w_lane_open[0] = w_lane_pend[0] & reg_ws_valid & w_aw_empty & ~reg_open_valid &
+                              ~w_lane_beat_ok[0];
+
+      // W stage: a slot leaves directly to the W slice when the lane has an open burst.
+      assign w_up_wvalid    = reg_ws_valid & w_lane_beat_ok[0];
+      assign w_ser_fire     = w_up_wfire;
+      assign w_lane_fire[0] = w_up_wfire;
+      assign w_up_wdata     = w_ser_data;
+      assign w_up_wstrb     = w_ser_strb;
+      assign w_up_wid       = w_lane_id[0];
+      assign w_up_wlast     = w_lane_beat_last[0];
+    end
 
     // A burst opens only into an empty AW output, so it is visible in the next cycle.
     assign w_aw_hidden = 1'b0;
@@ -340,6 +468,9 @@ module m_vlsit_dns_wr_path #(
         reg_open_valid <= w_up_awvalid & ~w_up_awready;
     end
   end else begin : gen_axi4
+    // Internal signal declarations of the AXI4 write path
+    logic [PARA_AXI_ID_W-1:0] reg_ws_id;
+
     // AW stage, ID rule (DEC-005): the request goes to the only lane when no write is in flight or
     // the ID is the same. The lane itself checks the depth.
     assign w_aw_lane[0] = reg_aw_valid & (~w_lane_busy[0] | (w_lane_id[0] == reg_aw_id));
@@ -349,7 +480,6 @@ module m_vlsit_dns_wr_path #(
     assign o_axi_wready = i_run & w_lane_ent[0] & w_ws_free;
     assign w_ws_load    = i_axi_wvalid & o_axi_wready;
     assign w_ws_lane[0] = 1'b1;
-    assign w_ws_id      = i_axi_wid;
     assign w_ws_data    = i_axi_wdata;
     assign w_ws_strb    = i_axi_wstrb;
 
@@ -358,16 +488,31 @@ module m_vlsit_dns_wr_path #(
     // (REQ-FUNC-015). Without the slice, every offered burst is visible at once.
     if (PARA_AXI_AW_SLICE_EN != 0) begin : gen_aw_open
       // The ready output of the slice is a register.
-      assign w_lane_open[0] = w_up_awready;
+      assign w_lane_open[0] = w_lane_pend[0] & w_up_awready;
       assign w_aw_hidden    = ~w_up_awready;
     end else begin : gen_aw_wire
       // Wires hide nothing.
-      assign w_lane_open[0] = 1'b1;
+      assign w_lane_open[0] = w_lane_pend[0];
       assign w_aw_hidden    = 1'b0;
     end
 
     // The only lane gets every response.
     assign w_b_lane[0]    = 1'b1;
+
+    // W stage: a slot leaves directly to the W slice when the lane has an open burst.
+    assign w_up_wvalid    = reg_ws_valid & w_lane_beat_ok[0];
+    assign w_ser_fire     = w_up_wfire;
+    assign w_lane_fire[0] = w_up_wfire;
+    assign w_up_wdata     = w_ser_data;
+    assign w_up_wstrb     = w_ser_strb;
+    assign w_up_wid       = reg_ws_id;
+    assign w_up_wlast     = w_lane_beat_last[0];
+
+    // WID of the W stage: resetless, used only while reg_ws_valid is 1.
+    always_ff @(posedge i_clk_axi) begin : p_ff_ws_id
+      if (w_ws_load)
+        reg_ws_id <= i_axi_wid;
+    end
   end
 
   // W stage, slots of the new beat: taken from the lane of the beat (one-hot select).
@@ -380,11 +525,10 @@ module m_vlsit_dns_wr_path #(
     end
   end
 
-  // W stage, serialisation: a slot leaves when its lane has an open burst and the W slice is
-  // ready. The stage is free when it is empty or its last slot leaves.
-  assign w_up_wvalid = reg_ws_valid & (|(reg_ws_lane & w_lane_beat_ok));
+  // W stage, serialisation: one slot leaves with each serializer transfer. The stage is free when
+  // it is empty or its last slot leaves.
   assign w_up_wfire  = w_up_wvalid & w_up_wready;
-  assign w_ws_done   = w_up_wfire & (reg_ws_slot_idx == reg_ws_slot_last);
+  assign w_ws_done   = w_ser_fire & (reg_ws_slot_idx == reg_ws_slot_last);
   assign w_ws_free   = ~reg_ws_valid | w_ws_done;
 
   // W stage valid flag: control state, reset to 0.
@@ -398,8 +542,6 @@ module m_vlsit_dns_wr_path #(
   // W stage payload: resetless, used only while reg_ws_valid is 1.
   always_ff @(posedge i_clk_axi) begin : p_ff_ws_data
     if (w_ws_load) begin
-      reg_ws_lane      <= w_ws_lane;
-      reg_ws_id        <= w_ws_id;
       reg_ws_data      <= w_ws_data;
       reg_ws_strb      <= w_ws_strb;
       reg_ws_slot_last <= w_ws_last;
@@ -412,7 +554,7 @@ module m_vlsit_dns_wr_path #(
     if (w_ws_load) begin
       reg_ws_slot     <= {{(LPARA_RATIO-1){1'b0}}, 1'b1} << w_ws_first;
       reg_ws_slot_idx <= w_ws_first;
-    end else if (w_up_wfire) begin
+    end else if (w_ser_fire) begin
       reg_ws_slot     <= reg_ws_slot << 1;
       reg_ws_slot_idx <= $bits(reg_ws_slot_idx)'(reg_ws_slot_idx + 1'b1);
     end
@@ -420,12 +562,12 @@ module m_vlsit_dns_wr_path #(
 
   // Slot select: data and strobes of the current slot (AND-OR with the one-hot slot).
   always_comb begin : p_com_slot_mux
-    w_up_wdata = '0;
-    w_up_wstrb = '0;
+    w_ser_data = '0;
+    w_ser_strb = '0;
     for (int idx = 0; idx < LPARA_RATIO; idx++) begin
-      w_up_wdata = w_up_wdata | (reg_ws_data[idx*PARA_AXI_M_DATA_W +: PARA_AXI_M_DATA_W] &
+      w_ser_data = w_ser_data | (reg_ws_data[idx*PARA_AXI_M_DATA_W +: PARA_AXI_M_DATA_W] &
                                  {PARA_AXI_M_DATA_W{reg_ws_slot[idx]}});
-      w_up_wstrb = w_up_wstrb | (reg_ws_strb[idx*LPARA_M_STRB_W +: LPARA_M_STRB_W] &
+      w_ser_strb = w_ser_strb | (reg_ws_strb[idx*LPARA_M_STRB_W +: LPARA_M_STRB_W] &
                                  {LPARA_M_STRB_W{reg_ws_slot[idx]}});
     end
   end
@@ -499,9 +641,10 @@ module m_vlsit_dns_wr_path #(
       .i_beat_nxt   (w_ws_load & w_ws_lane[gen_idx]),
       .o_beat_ok    (w_lane_beat_ok[gen_idx]),
       .o_beat_last  (w_lane_beat_last[gen_idx]),
-      .i_beat_fire  (w_up_wfire & reg_ws_lane[gen_idx]),
+      .i_beat_fire  (w_lane_fire[gen_idx]),
       .i_bst_open   (w_lane_open[gen_idx]),
       .i_bst_hidden (w_aw_hidden),
+      .o_bst_pend   (w_lane_pend[gen_idx]),
       .o_bst_valid  (w_lane_bst_valid[gen_idx]),
       .i_bst_ready  (w_up_awready),
       .o_bst_addr   (w_bst_addr),
@@ -542,7 +685,7 @@ module m_vlsit_dns_wr_path #(
     .i_run       (i_run),
     .i_up_valid  (w_up_wvalid),
     .o_up_ready  (w_up_wready),
-    .i_up_data   ({reg_ws_id, w_up_wdata, w_up_wstrb, |(reg_ws_lane & w_lane_beat_last)}),
+    .i_up_data   ({w_up_wid, w_up_wdata, w_up_wstrb, w_up_wlast}),
     .o_dn_valid  (o_axi_wvalid),
     .i_dn_ready  (i_axi_wready),
     .o_dn_data   ({o_axi_wid, o_axi_wdata, o_axi_wstrb, o_axi_wlast})
