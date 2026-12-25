@@ -2,7 +2,7 @@
 
 AXI data-width downsizer: an AXI subordinate of S bits drives an AXI manager of M bits, with M smaller than S (8 to 1024 bits, ratio 2 to 128). One top for AXI4, one for AXI3 with write data interleaving.
 
-**Status:** specification 0.3 (draft) and RTL. Simulation, lint and logic-depth checks are done. Synthesis with a library, timing analysis, formal proof and the engineer review are not done. The four bugs found are closed, see the [bug report](spec/VLSIT_AXI4_DOWNSIZER_BUG_REPORT.md).
+**Status:** specification 0.4 (draft) and RTL. Simulation, lint and logic-depth checks are done. Synthesis with a library, timing analysis, formal proof and the engineer review are not done. The four bugs found are closed, see the [bug report](spec/VLSIT_AXI4_DOWNSIZER_BUG_REPORT.md).
 
 | Topic | Choice |
 |---|---|
@@ -46,6 +46,6 @@ python tests/run_mutants.py
 
 ## Tóm tắt
 
-Bộ giảm độ rộng bus dữ liệu AXI: phía S rộng, phía M hẹp, có một top AXI4 và một top AXI3. Đã có đặc tả 0.3, RTL, testbench và SDC. Mô phỏng đạt 54/54 lượt, độ sâu logic tối đa 9 tầng. Top AXI3 có bộ đệm một burst cho mỗi lane khi độ sâu interleave từ 2 trở lên, nên subordinate được phép chờ đủ burst rồi mới trả AWREADY. Chưa tổng hợp với thư viện cell, chưa phân tích timing, chưa chứng minh formal, và kỹ sư chưa duyệt testcase và waveform.
+Bộ giảm độ rộng bus dữ liệu AXI: phía S rộng, phía M hẹp, có một top AXI4 và một top AXI3. Đã có đặc tả 0.4, RTL, testbench và SDC. Mô phỏng đạt 54/54 lượt, độ sâu logic tối đa 9 tầng. Top AXI3 có bộ đệm một burst cho mỗi lane khi độ sâu interleave từ 2 trở lên, nên subordinate được phép chờ đủ burst rồi mới trả AWREADY. Chưa tổng hợp với thư viện cell, chưa phân tích timing, chưa chứng minh formal, và kỹ sư chưa duyệt testcase và waveform.
 
 License: Apache 2.0, see [LICENSE](LICENSE).

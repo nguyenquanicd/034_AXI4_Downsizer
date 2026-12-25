@@ -1,0 +1,46 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_axi",
+   "wave": "p..........."
+  },
+  {
+   "name": "cycle",
+   "wave": "============",
+   "data": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
+   ]
+  },
+  [
+   "reset",
+   {
+    "name": "i_rst_n_axi",
+    "wave": "0..1...0.1.."
+   }
+  ],
+  [
+   "out",
+   {
+    "name": "o_run",
+    "wave": "0...1..0..1."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01 Release of the reset, then a second reset"
+ },
+ "foot": {
+  "text": "The reset is released synchronously. o_run follows at the next rising edge."
+ }
+}

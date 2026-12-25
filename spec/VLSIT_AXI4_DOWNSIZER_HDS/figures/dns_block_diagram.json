@@ -71,16 +71,15 @@
     {
       "key": "RUN",
       "label": [
-        "Run flag",
-        "(function)"
+        "u_run_flag",
+        "(m_vlsit_dns_run_flag)"
       ],
-      "width": 120,
+      "width": 260,
       "row": 1,
       "col": 1,
-      "row_name": "Run flag (function)",
+      "row_name": "u_run_flag (m_vlsit_dns_run_flag)",
       "function": "One register that is 0 in reset and 1 from the first clock edge after it. It keeps every ready output low until then.",
-      "source": "Section 14.2, 10.2",
-      "block_type": "function"
+      "source": "Section 14.2, 10.2"
     }
   ],
   "connectors": [
@@ -322,15 +321,15 @@
       "id": "RUNW",
       "name": "Run enable of the write path",
       "category": "custom",
-      "active": "Run flag -> u_wr_path",
-      "signals": "reg_run"
+      "active": "u_run_flag -> u_wr_path",
+      "signals": "w_run"
     },
     {
       "id": "RUNR",
       "name": "Run enable of the read path",
       "category": "custom",
-      "active": "Run flag -> u_rd_path",
-      "signals": "reg_run"
+      "active": "u_run_flag -> u_rd_path",
+      "signals": "w_run"
     },
     {
       "id": "CRAXI",

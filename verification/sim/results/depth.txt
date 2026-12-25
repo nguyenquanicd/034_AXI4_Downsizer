@@ -1,16 +1,16 @@
 Combinational depth, cells with at most four data inputs (yosys + ABC, map -D for minimum depth), complete netlist
 == d4
-flops 1708 cells 3795 | reg-to-reg max 8 | all 8
+flops 1708 cells 3746 | reg-to-reg max 8 | all 8
 == d3
-flops 3099 cells 8273 | reg-to-reg max 8 | all 8
+flops 3099 cells 8255 | reg-to-reg max 8 | all 8
 == d3byp
-flops 2566 cells 7213 | reg-to-reg max 8 | all 8
+flops 2566 cells 7219 | reg-to-reg max 8 | all 8
 == d3il1
-flops 1618 cells 3555 | reg-to-reg max 8 | all 8
+flops 1618 cells 3551 | reg-to-reg max 8 | all 8
 == d3il4
-flops 4877 cells 12290 | reg-to-reg max 8 | all 8
+flops 4877 cells 12313 | reg-to-reg max 8 | all 8
 == d3il8
-flops 8433 cells 20967 | reg-to-reg max 9 | all 9
+flops 8433 cells 20898 | reg-to-reg max 9 | all 9
 == d3max
-flops 11659 cells 33018 | reg-to-reg max 9 | all 9
+flops 11659 cells 33202 | reg-to-reg max 9 | all 9
 d3max: S 1024, M 8, address 64, ID 32, interleave depth 8. No margin; another description of the same logic mapped to 10 levels.

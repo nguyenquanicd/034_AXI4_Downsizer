@@ -1,7 +1,7 @@
 ---
 module: "m_vlsit_dns_wr_lane"
 top_specification: "../VLSIT_AXI4_DOWNSIZER_HDS.md"
-revision: "0.3"
+revision: "0.4"
 ---
 
 # M02. m_vlsit_dns_wr_lane module specification

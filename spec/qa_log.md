@@ -15,5 +15,6 @@ All answers were given by the user in the chat on 2026-12-24. (R) marks the reco
 | 3 | Specification 0.1 | Approved on 2026-12-24 with the request to write the RTL | DEC-015 to DEC-017 were added while the RTL was written and confirmed on 2026-12-25 |
 | 4 | AXI3 subordinate that waits for the complete burst before AWREADY (BUG-004) | First answer: keep the RTL and accept the integration limit, 2026-12-25 | DEP-003 |
 | 5 | Fix BUG-004 | Fix plan option A approved on 2026-12-25: a buffer of one burst for each lane, always present when the interleave depth is above 1 | DEC-018, which replaces DEP-002 and DEP-003 |
+| 6 | Run flag in the tops (rules HIE-02 and R-089) | Plan approved on 2026-12-25: move it into one new child module, m_vlsit_dns_run_flag (R) | DEC-019, REQ-RTL-001 |
 
 Decisions made by the author without a question: DEC-009 to DEC-013, and the lane exception to DEC-005 that is part of DEC-008. They are open to change.

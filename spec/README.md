@@ -9,6 +9,7 @@
   - [M04 burst splitter](VLSIT_AXI4_DOWNSIZER_HDS/modules/M04_m_vlsit_dns_burst_split.md)
   - [M05 beat address](VLSIT_AXI4_DOWNSIZER_HDS/modules/M05_m_vlsit_dns_beat_addr.md)
   - [M06 register slice](VLSIT_AXI4_DOWNSIZER_HDS/modules/M06_m_vlsit_dns_slice.md)
+  - [M07 run flag](VLSIT_AXI4_DOWNSIZER_HDS/modules/M07_m_vlsit_dns_run_flag.md)
 - [qa_log.md](qa_log.md): questions and answers
 
 The IP has no register, so there is no CSR workbook.

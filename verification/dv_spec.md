@@ -4,15 +4,15 @@
 |---|---|
 | Document | dv_spec.md |
 | IP | AXI4 Downsizer, tops m_vlsit_axi4_downsizer and m_vlsit_axi3_downsizer, folder 034_AXI4_Downsizer |
-| Version | 0.3 |
+| Version | 0.4 |
 | Issue | as-built (after a regression) |
-| Date | 2026-12-25 |
+| Date | 2026-12-26 |
 | Status | Draft for engineering review. No part of this document is a sign-off. |
 | Author | Claude Opus 5.6 (AI agent) |
 | Companion documents | sim/results/*.txt, waveforms_sim/waveform_compare.md, review_ledger.md, ../bug_report/vlsit_axi4_downsizer_rtl_generation.md |
 | Diagram source | docs/figures/dv_env.drawio, docs/figures/dv_structure.drawio |
 
-**How to read this document.** Every number comes from a file in `sim/results/` or from the specification version 0.3. Paths are relative to `verification/` unless they start with `rtl/` or `spec/`. Sections 1 to 8 describe the environment and the method, sections 9 to 11 give the tests and results, sections 12 and 13 list the gaps. The environment was written together with the RTL, so there was no separate design issue of this document.
+**How to read this document.** Every number comes from a file in `sim/results/` or from the specification version 0.4. Paths are relative to `verification/` unless they start with `rtl/` or `spec/`. Sections 1 to 8 describe the environment and the method, sections 9 to 11 give the tests and results, sections 12 and 13 list the gaps. The environment was written together with the RTL, so there was no separate design issue of this document.
 
 ## 1. Introduction
 
@@ -31,7 +31,7 @@ Out of scope: formal proof (no proof was run, gap G2), gate-level simulation (no
 | Key | Document |
 |---|---|
 | AXI | IHI 0022 Issue H.c, sections A3, A5, A7 |
-| HDS | spec/VLSIT_AXI4_DOWNSIZER_HDS/VLSIT_AXI4_DOWNSIZER_HDS.md version 0.3, sections 4, 10, 12, 15 and 19 |
+| HDS | spec/VLSIT_AXI4_DOWNSIZER_HDS/VLSIT_AXI4_DOWNSIZER_HDS.md version 0.4, sections 4, 10, 12, 15 and 19 |
 | PLAN | Test plan in section 15.2 of the HDS |
 
 ### 1.4 Abbreviations
@@ -276,7 +276,7 @@ One test uses one DUT instance, one clock and one reset. The frequency has no me
 | models/check_mutants.py | 52 | Faults in the model |
 | models/gen_replay.py | 142 | Vectors for the replay |
 | models/gen_waveforms.py | 341 | Figures of the TOP specification |
-| models/gen_module_waveforms.py | 286 | Figures of the module specifications |
+| models/gen_module_waveforms.py | 297 | Figures of the module specifications |
 
 Targets: `run_sim.py regress`, `one`, `split`, `waves`, `replay`; `run_mutants.py`.
 
@@ -735,7 +735,7 @@ The regression simulated 7,416,452 clock cycles.
 
 ### 12.1 Inconsistencies between files
 
-Compared: specification 0.3, tests, runner, results.
+Compared: specification 0.4, tests, runner, results.
 
 1. Section 15.3 of the specification asks for bind files for SVA-002 and SVA-004 to SVA-009. The testbench checks these rules in the scoreboard at the pins (DEC-017, confirmed on 2026-12-25).
 2. Section 15.3 asks for covergroups. The testbench has counters, because the simulator flow has no coverage database (DEC-017, confirmed on 2026-12-25).
@@ -763,7 +763,7 @@ Compared: specification 0.3, tests, runner, results.
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.3 | pending | pending | pending | Engineer review has not been done |
+| as-built | 0.4 | pending | pending | pending | Engineer review has not been done |
 
 ## Appendix A - Reproduction
 

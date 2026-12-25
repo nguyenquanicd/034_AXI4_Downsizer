@@ -1,7 +1,7 @@
 ---
 module: "m_vlsit_dns_wr_path"
 top_specification: "../VLSIT_AXI4_DOWNSIZER_HDS.md"
-revision: "0.3"
+revision: "0.4"
 ---
 
 # M01. m_vlsit_dns_wr_path module specification
@@ -475,7 +475,7 @@ The TOP specification is [VLSIT_AXI4_DOWNSIZER_HDS.md](../VLSIT_AXI4_DOWNSIZER_H
 |---|---|---|---|---|---|---|---|
 | i_clk_axi | input | 1 | clock | CLK-AXI | Not applicable | Clock | Parent i_clk_axi |
 | i_rst_n_axi | input | 1 | reset | CLK-AXI | Not applicable | Reset, active low | Parent i_rst_n_axi |
-| i_run | input | 1 | level | CLK-AXI | Driven by the parent | Run flag of the top; 0 keeps every READY at 0 | Run flag |
+| i_run | input | 1 | level | CLK-AXI | Driven by the parent | Run flag; 0 keeps every READY at 0 | Top, u_run_flag |
 | i_axi_awid | input | PARA_AXI_ID_W | data (valid with AWVALID) | CLK-AXI | Driven by the parent | ID | Top port, S side |
 | i_axi_awaddr | input | PARA_AXI_ADDR_W | data (valid with AWVALID) | CLK-AXI | Driven by the parent | Start address | Top port, S side |
 | i_axi_awlen | input | PARA_AXI_LEN_W | data (valid with AWVALID) | CLK-AXI | Driven by the parent | Beats minus 1 | Top port, S side |

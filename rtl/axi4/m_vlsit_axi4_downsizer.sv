@@ -6,8 +6,8 @@
  * Date         : 2026-12-24
  * Description  : AXI4 top of the AXI downsizer: a subordinate of S bits and a manager of M bits,
  *                S larger than M. The AXI4 profile has 8-bit lengths, a 1-bit lock, QOS and
- *                REGION, and no WID; the WID input of the write path is tied to 0. The top
- *                contains the instances of the write path and the read path and the run flag,
+ *                REGION, and no WID; the WID input of the write path is tied to 0. The top holds
+ *                connections and instances only: the write path, the read path and the run flag,
  *                which keeps every ready output at 0 from the reset to the first clock edge after
  *                it (REQ-IF-004). One clock and one reset, no registers for software.
  */
@@ -169,16 +169,14 @@ module m_vlsit_axi4_downsizer #(
 
   // Internal signal declarations
   logic [PARA_AXI_ID_W-1:0] w_tie_zero;
-  logic reg_run;
+  logic w_run;
 
-  // Run flag, set once and cleared only by the reset by design: 0 in reset, 1 from the first clock
-  // edge after the release. It gates the ready outputs.
-  always_ff @(posedge i_clk_axi, negedge i_rst_n_axi) begin : p_ff_run
-    if (!i_rst_n_axi)
-      reg_run <= 1'b0;
-    else
-      reg_run <= 1'b1;
-  end
+  // Run flag: gates the ready outputs of both paths until the first clock edge after the reset.
+  m_vlsit_dns_run_flag u_run_flag (
+    .i_clk_axi   (i_clk_axi),
+    .i_rst_n_axi (i_rst_n_axi),
+    .o_run       (w_run)
+  );
 
   // Tie of the WID input of the write path, which AXI4 does not have.
   m_vlsit_tie #(
@@ -206,7 +204,7 @@ module m_vlsit_axi4_downsizer #(
   ) u_wr_path (
     .i_clk_axi      (i_clk_axi),
     .i_rst_n_axi    (i_rst_n_axi),
-    .i_run          (reg_run),
+    .i_run          (w_run),
     .i_axi_awid     (i_axi_awid),
     .i_axi_awaddr   (i_axi_awaddr),
     .i_axi_awlen    (i_axi_awlen),
@@ -267,7 +265,7 @@ module m_vlsit_axi4_downsizer #(
   ) u_rd_path (
     .i_clk_axi      (i_clk_axi),
     .i_rst_n_axi    (i_rst_n_axi),
-    .i_run          (reg_run),
+    .i_run          (w_run),
     .i_axi_arid     (i_axi_arid),
     .i_axi_araddr   (i_axi_araddr),
     .i_axi_arlen    (i_axi_arlen),

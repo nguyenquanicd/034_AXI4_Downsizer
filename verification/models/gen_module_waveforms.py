@@ -190,6 +190,16 @@ def slice_wave(title, en, rdy, n, count=6):
                ["out", bits("o_dn_valid", col(3)), bits("i_dn_ready", col(4)), bus("o_dn_data", col(5))])
 
 
+def run_wave(title, rst):
+    """Run flag: cleared by the reset at once, set at the first edge that samples the reset at 1."""
+    run, vals = 0, []
+    for k, r in enumerate(rst):
+        run = 1 if r and k and rst[k - 1] else 0
+        vals.append(run)
+    return doc(title, "The reset is released synchronously. o_run follows at the next rising edge.", len(rst),
+               ["reset", bits("i_rst_n_axi", rst)], ["out", bits("o_run", vals)])
+
+
 def figures():
     f = {}
     W3 = dict(axi3=True, lanes=2)
@@ -275,6 +285,7 @@ def figures():
     f["m05_fixed"] = beat_wave("MWF-03 FIXED, 3 beats of 8 bytes at offset 0xC", Q(0x100C, 3, size=3, burst=FIXED), 6)
     f["m06_stall"] = slice_wave("MWF-01 Slice on: full rate, then a stall fills the skid register", True, (4, 5, 6), 13)
     f["m06_bypass"] = slice_wave("MWF-02 Slice off: valid, data and ready are wires", False, (4, 5), 11)
+    f["m07_reset"] = run_wave("MWF-01 Release of the reset, then a second reset", [0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1])
     return f
 
 

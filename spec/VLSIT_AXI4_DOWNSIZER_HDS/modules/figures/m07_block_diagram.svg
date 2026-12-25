@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="280" viewBox="270 370 950 280" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="270" y="370" width="950" height="280" fill="#FFFFFF"/>
+<rect x="590" y="400" width="480" height="220" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="630" y="500" width="140" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Run register</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="870" y="500" width="160" height="80" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="950" y="536" text-anchor="middle">Output mapping</text>
+<text x="950" y="558" text-anchor="middle">(function)</text>
+<text x="795" y="526" text-anchor="middle">REG</text>
+<text x="1155" y="536" text-anchor="middle">RUN</text>
+<text x="1155" y="558" text-anchor="middle">o_run</text>
+<text x="420" y="536" text-anchor="middle">CRAXI</text>
+<text x="420" y="558" text-anchor="middle">i_clk_axi, i_rst_n_axi</text>
+<text x="1048" y="441" text-anchor="end">u_run_flag</text>
+<text x="1048" y="463" text-anchor="end">(m_vlsit_dns_run_flag)</text>
+<path d="M 1030 540 L 1120 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1120,540 1108,546 1108,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 540 540 L 630 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,540 618,546 618,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 540 L 870 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="870,540 858,546 858,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

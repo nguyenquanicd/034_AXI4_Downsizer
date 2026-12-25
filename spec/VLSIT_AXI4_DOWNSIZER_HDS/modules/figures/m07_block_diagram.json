@@ -1,0 +1,124 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m07_block_diagram.drawio",
+  "table_suffix": "M_VLSIT_DNS_RUN_FLAG",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 110,
+    "margin": 40,
+    "block_h": 80
+  },
+  "top": {
+    "frame_label": [
+      "u_run_flag",
+      "(m_vlsit_dns_run_flag)"
+    ],
+    "block_label": [
+      "u_run_flag",
+      "(m_vlsit_dns_run_flag)"
+    ],
+    "block_row": [
+      "u_run_flag (m_vlsit_dns_run_flag)",
+      "Run flag of the downsizer.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "u_run_flag (m_vlsit_dns_run_flag) frame",
+    "Run flag of the downsizer.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "CRAXI",
+    "RUN"
+  ],
+  "blocks": [
+    {
+      "key": "RR",
+      "label": [
+        "Run register",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 0,
+      "row_name": "Run register (function)",
+      "function": "One register that is 0 in reset and 1 from the first clock edge after it.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "OM",
+      "label": [
+        "Output mapping",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 1,
+      "row_name": "Output mapping (function)",
+      "function": "Connects the register to the output port, without logic.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "REG",
+      "src": "RR",
+      "src_side": "R",
+      "dst": "OM",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "CRAXI",
+      "block": "RR",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CRAXI",
+        "i_clk_axi, i_rst_n_axi"
+      ]
+    },
+    {
+      "id": "RUN",
+      "block": "OM",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "RUN",
+        "o_run"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CRAXI",
+      "name": "Clock and reset",
+      "category": "custom",
+      "active": "TOP -> u_run_flag",
+      "signals": "i_clk_axi, i_rst_n_axi"
+    },
+    {
+      "id": "REG",
+      "name": "Value of the register",
+      "category": "custom",
+      "active": "Run register -> Output mapping",
+      "signals": "reg_run"
+    },
+    {
+      "id": "RUN",
+      "name": "Run flag",
+      "category": "custom",
+      "active": "u_run_flag -> u_wr_path, u_rd_path",
+      "signals": "o_run"
+    }
+  ],
+  "legend_note": "Solid block: module instance. Dashed block: function written in the RTL of the framed module.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}
