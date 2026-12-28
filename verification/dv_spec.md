@@ -269,6 +269,9 @@ One test uses one DUT instance, one clock and one reset. The frequency has no me
 | tests/tb_dns_replay.sv | 193 | Cycle-exact comparison with the model |
 | tests/run_sim.py | 236 | Build and run |
 | tests/run_mutants.py | 123 | Fault detection, 23 faults |
+| tests/run_checks.py | 291 | Lint, logic depth, equivalence with an earlier revision |
+| tests/depth_cells.genlib | 28 | Cells of at most four inputs, for the logic depth |
+| tests/depth_noreset.v | 4 | Flop map for the logic depth |
 | tests/compare_waves.py | 127 | Compares the dumps of the replay with the figures |
 | tests/trace.vlt | 5 | Signals left out of the waveforms |
 | models/dns_cycle_model.py | 411 | Cycle model of the IP |
@@ -278,7 +281,7 @@ One test uses one DUT instance, one clock and one reset. The frequency has no me
 | models/gen_waveforms.py | 341 | Figures of the TOP specification |
 | models/gen_module_waveforms.py | 297 | Figures of the module specifications |
 
-Targets: `run_sim.py regress`, `one`, `split`, `waves`, `replay`; `run_mutants.py`.
+Targets: `run_sim.py regress`, `one`, `split`, `waves`, `replay`; `run_mutants.py`; `run_checks.py lint`, `depth`, `equiv`.
 
 ### 4.4 Configuration
 
@@ -514,6 +517,8 @@ Reuse target: a new test changes only `tests/dns_tests.svh`, about 10 lines.
 |---|---|---|---|---|
 | Smoke | `run_sim.py one CFG-AXI4-DEF` | 1 | 2 minutes | Every change |
 | Full | regress, split, replay, run_mutants | 3 | About 20 minutes | Before a release |
+| Static | `run_checks.py lint` and `depth` | none | About 10 minutes, nearly all for the largest depth configuration | Every RTL change |
+| Refactoring | `run_checks.py equiv` | none | About 5 minutes | RTL change that must keep the cycle behaviour |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -776,5 +781,8 @@ python tests/run_sim.py replay --vcddir waveforms_sim
 python tests/compare_waves.py waveforms_sim ../spec/VLSIT_AXI4_DOWNSIZER_HDS/figures
 python tests/run_sim.py waves
 python tests/run_mutants.py --out sim/results/mutants.txt
+python tests/run_checks.py lint
+python tests/run_checks.py depth
+python tests/run_checks.py equiv --base a43c0e1 --rename u_run_flag.reg_run=reg_run
 python models/check_model.py traffic 1
 ```

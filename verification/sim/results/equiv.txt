@@ -1,0 +1,7 @@
+run_checks.py equiv --base a43c0e1 --rename u_run_flag.reg_run=reg_run
+RTL with m_vlsit_dns_run_flag (46344a0) against the RTL before it. e4, e3: default parameters. e4byp, e3byp: all slices off.
+e4     PASS  2841 points proven, 0 not proven
+e3     PASS  4769 points proven, 0 not proven
+e4byp  PASS  2186 points proven, 0 not proven
+e3byp  PASS  4132 points proven, 0 not proven
+equiv: 4 of 4 passed

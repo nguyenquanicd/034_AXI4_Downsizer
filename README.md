@@ -42,7 +42,12 @@ python tests/run_sim.py regress --seeds 1,2,3
 python tests/run_sim.py split
 python tests/run_sim.py replay
 python tests/run_mutants.py
+python tests/run_checks.py lint
+python tests/run_checks.py depth
+python tests/run_checks.py equiv --base <Git revision>
 ```
+
+The last three check the RTL without simulation. They also need slang and Yosys, which are part of OSS CAD Suite. Set `OSS_CAD_SUITE` to its folder.
 
 ## Tóm tắt
 

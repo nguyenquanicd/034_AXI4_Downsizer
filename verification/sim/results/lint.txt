@@ -1,14 +1,17 @@
-== v4byp:      10 %Warning-PINCONNECTEMPTY       5 %Warning-UNUSEDSIGNAL  
-== v4:      10 %Warning-PINCONNECTEMPTY       4 %Warning-UNUSEDSIGNAL  
-== v3:      10 %Warning-PINCONNECTEMPTY       3 %Warning-UNUSEDSIGNAL  
-== v4min:      10 %Warning-PINCONNECTEMPTY       4 %Warning-UNUSEDSIGNAL  
-== v3byp:      10 %Warning-PINCONNECTEMPTY       4 %Warning-UNUSEDSIGNAL  
-== v4max:      10 %Warning-PINCONNECTEMPTY       4 %Warning-UNUSEDSIGNAL  
-== v4s16:      10 %Warning-PINCONNECTEMPTY       4 %Warning-UNUSEDSIGNAL  
-== v4a12:      10 %Warning-PINCONNECTEMPTY       4 %Warning-UNUSEDSIGNAL  
-== v3il1:      10 %Warning-PINCONNECTEMPTY       3 %Warning-UNUSEDSIGNAL  
-== v3max:      10 %Warning-PINCONNECTEMPTY       3 %Warning-UNUSEDSIGNAL  
-== v3il8:      10 %Warning-PINCONNECTEMPTY       3 %Warning-UNUSEDSIGNAL  
+run_checks.py lint
+v4     PASS  10 PINCONNECTEMPTY, 4 UNUSEDSIGNAL
+v3     PASS  10 PINCONNECTEMPTY, 3 UNUSEDSIGNAL
+v4byp  PASS  10 PINCONNECTEMPTY, 5 UNUSEDSIGNAL
+v3byp  PASS  10 PINCONNECTEMPTY, 4 UNUSEDSIGNAL
+v4min  PASS  10 PINCONNECTEMPTY, 4 UNUSEDSIGNAL
+v4max  PASS  10 PINCONNECTEMPTY, 4 UNUSEDSIGNAL
+v3max  PASS  10 PINCONNECTEMPTY, 3 UNUSEDSIGNAL
+v3il8  PASS  10 PINCONNECTEMPTY, 3 UNUSEDSIGNAL
+v3il1  PASS  10 PINCONNECTEMPTY, 3 UNUSEDSIGNAL
+v4a12  PASS  10 PINCONNECTEMPTY, 4 UNUSEDSIGNAL
+v4s16  PASS  10 PINCONNECTEMPTY, 4 UNUSEDSIGNAL
+slang  PASS  2 arith-op-mismatch, 8 empty-output-connection, 5 sign-compare, 2 sign-conversion, 13 useless-cast
+lint: 12 of 12 passed
 Verilator -Wall. Remaining: unused output pins left open on purpose, inputs WLAST and RLAST that REQ-FUNC-017 ignores, clock and reset of a slice that is off, w_lane_more in the AXI4 profile.
 parameter elaboration RESULT: 0 findings in 8 configurations, 0 errors
 parameter elaboration RESULT: 0 findings in 8 configurations, 0 errors
