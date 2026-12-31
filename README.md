@@ -20,7 +20,9 @@ AXI data-width downsizer: an AXI subordinate of S bits drives an AXI manager of 
 | Regression | 54 of 54 runs passed: 18 configurations, 3 seeds, TEST-001 to TEST-019 |
 | Splitter alone, TEST-020 | Passed in both builds |
 | RTL against the cycle model | 42 of 42 vector files equal in every cycle, with the 18 waveforms of the specification |
-| Fault detection | 23 of 23 faults found |
+| Fault detection | 25 of 25 faults found |
+| Code coverage | Line 57 of 57, branch 128 of 128, all configurations merged. Toggle and expression are not measured |
+| Functional coverage | Every reachable bin hit. 18 bins of the AXI3 write queues are listed as unreachable: 12 proved, 6 by analysis and a bounded check |
 | Logic depth, cells of at most 4 inputs | 8 levels in the default configurations, 9 at the largest parameters without margin; limit 9 |
 | Flops | 1,708 (AXI4 default), 3,099 (AXI3 default), 1,618 (AXI3 with interleave depth 1) |
 
@@ -42,15 +44,17 @@ python tests/run_sim.py regress --seeds 1,2,3
 python tests/run_sim.py split
 python tests/run_sim.py replay
 python tests/run_mutants.py
+python tests/run_cov.py --seeds 1,2,3
+python tests/run_formal.py
 python tests/run_checks.py lint
 python tests/run_checks.py depth
 python tests/run_checks.py equiv --base <Git revision>
 ```
 
-The last three check the RTL without simulation. They also need slang and Yosys, which are part of OSS CAD Suite. Set `OSS_CAD_SUITE` to its folder.
+The last four check the RTL without simulation. They also need slang, Yosys and SymbiYosys, which are part of OSS CAD Suite. Set `OSS_CAD_SUITE` to its folder.
 
 ## Tóm tắt
 
-Bộ giảm độ rộng bus dữ liệu AXI: phía S rộng, phía M hẹp, có một top AXI4 và một top AXI3. Đã có đặc tả 0.4, RTL, testbench và SDC. Mô phỏng đạt 54/54 lượt, độ sâu logic tối đa 9 tầng. Top AXI3 có bộ đệm một burst cho mỗi lane khi độ sâu interleave từ 2 trở lên, nên subordinate được phép chờ đủ burst rồi mới trả AWREADY. Chưa tổng hợp với thư viện cell, chưa phân tích timing, chưa chứng minh formal, và kỹ sư chưa duyệt testcase và waveform.
+Bộ giảm độ rộng bus dữ liệu AXI: phía S rộng, phía M hẹp, có một top AXI4 và một top AXI3. Đã có đặc tả 0.4, RTL, testbench và SDC. Mô phỏng đạt 54/54 lượt, coverage dòng và nhánh đạt 100 %, độ sâu logic tối đa 9 tầng. Top AXI3 có bộ đệm một burst cho mỗi lane khi độ sâu interleave từ 2 trở lên, nên subordinate được phép chờ đủ burst rồi mới trả AWREADY. Chưa tổng hợp với thư viện cell, chưa phân tích timing, mới chứng minh formal cho giới hạn hàng đợi ghi AXI3, và kỹ sư chưa duyệt testcase và waveform.
 
 License: Apache 2.0, see [LICENSE](LICENSE).

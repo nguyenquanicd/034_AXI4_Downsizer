@@ -46,6 +46,9 @@ MUT = [
     (22, 9, D3, WP, "(w_wa_move & w_wa_pend)", "(w_wa_move & (w_wa_pend | @))", 'W beat accepted without a pending write (BUG-003)'),
     (23, 13, D3, WP, "(w_buf_cnt_nxt > {1'b0, w_bst_len})", "((w_buf_cnt_nxt > {1'b0, w_bst_len}) | (@ & w_ws_nxt[gen_idx]))",
      'burst opened before all its beats are stored (BUG-004)'),
+    (24, 13, D3, WL, "~w_len_full & ~w_resp_full;", "~w_len_full & (~w_resp_full | @);", 'burst opened while the response queue is full'),
+    (25, 13, D3, SP, "w_addr_nxt[11:0] = reg_base_addr;", "w_addr_nxt[11:0] = @ ? reg_dec_addr[11:0] : reg_base_addr;",
+     'second WRAP segment starts at the next request'),
 ]
 
 

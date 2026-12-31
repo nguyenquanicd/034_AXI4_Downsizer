@@ -7,6 +7,14 @@ module dns_fifo_chk #(parameter int DEPTH = 4) (
   input wire clk, input wire rst_n, input wire wr, input wire full, input wire rd, input wire empty
 );
   int c_push, c_pop, c_full, c_empty, c_both, bad;
+  int n, n_max;                 // entries now and the most entries of the run
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) n = 0;
+    else begin
+      n = n + int'(wr && !full) - int'(rd && !empty);
+      if (n > n_max) n_max = n;
+    end
+  end
   always @(posedge clk) if (rst_n) begin
     if (wr) c_push++;
     if (rd) c_pop++;
@@ -18,7 +26,8 @@ module dns_fifo_chk #(parameter int DEPTH = 4) (
       if (bad <= 3) $display("BIND FAIL @%0t %m: push when full or pop when empty", $time);
     end
   end
-  final $display("COV-002 fifo %m push=%0d pop=%0d both=%0d full=%0d empty=%0d", c_push, c_pop, c_both, c_full, c_empty);
+  final $display("COV-002 fifo %m push=%0d pop=%0d both=%0d full=%0d empty=%0d max=%0d of %0d", c_push, c_pop, c_both, c_full,
+                 c_empty, n_max, DEPTH);
 endmodule
 
 module dns_beat_chk #(parameter int SW = 2) (

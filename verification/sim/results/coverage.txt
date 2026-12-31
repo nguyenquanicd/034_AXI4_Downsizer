@@ -1,0 +1,55 @@
+Coverage of the AXI downsizer. Made by tests/run_cov.py, seeds 1,2,3.
+
+Runs: 56, failed: 0 
+
+Code coverage (points hit / points, all configurations merged)
+File                                         line         branch
+m_vlsit_dns_beat_addr.sv                      3/3            8/8
+m_vlsit_dns_burst_split.sv                  10/10          41/41
+m_vlsit_dns_rd_path.sv                        8/8          17/17
+m_vlsit_dns_run_flag.sv                       1/1            2/2
+m_vlsit_dns_slice.sv                          3/3            8/8
+m_vlsit_dns_wr_lane.sv                        6/6          14/14
+m_vlsit_dns_wr_path.sv                      24/24          30/30
+m_vlsit_sfifo_1clk.sv                         2/2            8/8
+Total                                       57/57        128/128
+
+Code points not hit: 0
+
+Functional coverage (bins hit / reachable bins)
+CFG-AXI4-DEF   COV-001         48/48  
+CFG-AXI4-DEF   COV-002 fsm     16/16  
+CFG-AXI4-DEF   COV-002 fifo    20/20  
+CFG-AXI4-DEF   COV-003         32/32  
+CFG-AXI3-DEF   COV-001         40/40  
+CFG-AXI3-DEF   COV-002 fsm     24/24  
+CFG-AXI3-DEF   COV-002 fifo    39/39    6 unreachable
+CFG-AXI3-DEF   COV-003         32/32  
+CFG-AXI3-DEF   COV-004          2/2   
+CFG-AXI3-IL4   COV-001         40/40  
+CFG-AXI3-IL4   COV-002 fsm     40/40  
+CFG-AXI3-IL4   COV-002 fifo    73/73    12 unreachable
+CFG-AXI3-IL4   COV-003         32/32  
+CFG-AXI3-IL4   COV-004          4/4   
+
+Reachable functional bins not hit: 0
+
+Unreachable functional bins, not counted
+  CFG-AXI3-DEF: COV-002 fifo u_wr_path.gen_lane[1].u_lane.u_beat.u_attr_fifo full is unreachable: a lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored. Not proved: checked to a bounded depth, and the highest occupancy is in the logs
+  CFG-AXI3-DEF: COV-002 fifo u_wr_path.gen_lane[1].u_lane.u_len_fifo both is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-DEF: COV-002 fifo u_wr_path.gen_lane[1].u_lane.u_len_fifo full is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-DEF: COV-002 fifo u_wr_path.gen_lane[0].u_lane.u_beat.u_attr_fifo full is unreachable: a lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored. Not proved: checked to a bounded depth, and the highest occupancy is in the logs
+  CFG-AXI3-DEF: COV-002 fifo u_wr_path.gen_lane[0].u_lane.u_len_fifo both is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-DEF: COV-002 fifo u_wr_path.gen_lane[0].u_lane.u_len_fifo full is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[0].u_lane.u_beat.u_attr_fifo full is unreachable: a lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored. Not proved: checked to a bounded depth, and the highest occupancy is in the logs
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[0].u_lane.u_len_fifo both is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[0].u_lane.u_len_fifo full is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[1].u_lane.u_beat.u_attr_fifo full is unreachable: a lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored. Not proved: checked to a bounded depth, and the highest occupancy is in the logs
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[1].u_lane.u_len_fifo both is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[1].u_lane.u_len_fifo full is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[2].u_lane.u_beat.u_attr_fifo full is unreachable: a lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored. Not proved: checked to a bounded depth, and the highest occupancy is in the logs
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[2].u_lane.u_len_fifo both is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[2].u_lane.u_len_fifo full is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[3].u_lane.u_beat.u_attr_fifo full is unreachable: a lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored. Not proved: checked to a bounded depth, and the highest occupancy is in the logs
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[3].u_lane.u_len_fifo both is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)
+  CFG-AXI3-IL4: COV-002 fifo u_wr_path.gen_lane[3].u_lane.u_len_fifo full is unreachable: a burst opens only while no lane has an open burst, so this queue holds at most one entry (proved, run_formal.py)

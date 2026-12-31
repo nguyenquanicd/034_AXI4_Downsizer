@@ -201,9 +201,11 @@
 
   // TEST-013, priority high (AXI3 only): write interleaving. Target defect: beat to the wrong lane, wrong order of first beats.
   //   Trace: REQ-FUNC-008, 021 to 023, REQ-PARAM-005. Sequence: one to IL_DEPTH streams, W before AW, each while
-  //   the subordinate holds B; AWREADY only after the complete burst (BUG-004); more IDs than lanes while B is held.
+  //   the subordinate holds B; AWREADY only after the complete burst (BUG-004); more IDs than lanes while B is held;
+  //   all lanes at the burst depth; long WRAP back to back and random writes with all IDs equally often.
   //   Checks: C03 data of the stream, C06 order of first beats, C25 lane limit, C26 all lanes used, C01, C04, C05, C11, C18, C19.
   task automatic test_013();
+    int n_id;                                        // streams in flight together
     if (!AXI3) return;
     for (int s = 1; s <= ((IL_DEPTH < NID) ? IL_DEPTH : NID); s++) begin
       batch_begin(); knobs(100); strb_mode = 1; w_early = 1; p_mwr = (s % 2 == 0) ? 60 : 100;
@@ -228,6 +230,38 @@
     #1 chk(19, w_done == 0, "a write ends while the subordinate holds B");
     hold_b = 0;
     batch_end();
+    // Every lane at the burst depth. Target defect: a burst that waits for the full response queue is lost or sent too
+    // early. Each stream sends one FIXED write of BD bursts, then one write whose burst must wait for a response.
+    n_id = (IL_DEPTH < NID) ? IL_DEPTH : NID;
+    if (RATIO <= LMAX && BD <= 16) begin
+      batch_begin(); knobs(100); strb_mode = 1; w_early = 1; hold_b = 1;
+      for (int n = 0; n < n_id; n++) add(1, n, SB, BD - 1, LS, FIXED, 0);
+      for (int n = 0; n < n_id; n++) add(1, n, 4 * SB, 0, LS, INCR, 0);
+      stop = 0;
+      repeat (300 + 40 * RATIO * n_id) @(posedge clk);
+      #1 for (int k = 0; k < n_id; k++) chk(26, aca[k] == BD, $sformatf("stream %0d: %0d bursts accepted, burst depth %0d", k, aca[k], BD));
+      hold_b = 0;
+      batch_end();
+    end
+    // Requests without data. Target defect: a request is lost when the lane holds as many requests as it can take.
+    batch_begin(); knobs(100); strb_mode = 1; w_at = cyc + 80;
+    for (int n = 0; n < 3 * WR_DEPTH; n++) add(1, 0, rr(512), rr(3), LS, INCR, 0);
+    batch_end();
+    // Long WRAP writes back to back in every lane. Target defect: the second segment uses the base of the next request or
+    // of another lane.
+    for (int j = 0; j < 2; j++) begin
+      batch_begin(); knobs(100); strb_mode = 1; w_early = 1; p_mb = (j == 0) ? 100 : 20;
+      for (int n = 0; n < 6 * n_id; n++) add(1, n % n_id, (1 + rr(15)) << LS, 15, LS, WRAP, 0);
+      batch_end();
+    end
+    // Random writes with all IDs equally often. Slow responses keep all lanes in use; errors and exclusive accesses are on.
+    for (int j = 0; j < 3; j++) begin
+      batch_begin();
+      if (j == 0) begin knobs(100); w_early = 1; p_mb = 15; strb_mode = 1; err_pct = 15; end
+      else knobs_rnd();
+      for (int i = 0; i < ntx; i++) add_rnd(1, (j == 0) ? i % NID : rr(NID));
+      batch_end();
+    end
   endtask
 
   // TEST-014, priority high: reset. Target defect: output not 0, READY too early, old transaction after the reset.

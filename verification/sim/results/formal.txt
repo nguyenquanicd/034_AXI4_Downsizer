@@ -1,0 +1,7 @@
+len_1lane          1 lanes, depth 4, LEN_MAX=1  complete proof     PASS, expected PASS: OK
+len_2lane          2 lanes, depth 4, LEN_MAX=1  complete proof     PASS, expected PASS: OK
+len_2lane_noslice  2 lanes, depth 4, LEN_MAX=1  complete proof     PASS, expected PASS: OK
+len_4lane          4 lanes, depth 8, LEN_MAX=1  complete proof     PASS, expected PASS: OK
+len_control        2 lanes, depth 4, LEN_MAX=0  control            FAIL, expected FAIL: OK
+attr_2lane         2 lanes, depth 4, ATTR_MAX=2 bounded, 14 cycles PASS, expected PASS: OK
+attr_control       2 lanes, depth 4, ATTR_MAX=1 control            FAIL, expected FAIL: OK

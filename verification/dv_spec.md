@@ -4,9 +4,9 @@
 |---|---|
 | Document | dv_spec.md |
 | IP | AXI4 Downsizer, tops m_vlsit_axi4_downsizer and m_vlsit_axi3_downsizer, folder 034_AXI4_Downsizer |
-| Version | 0.4 |
+| Version | 0.5 |
 | Issue | as-built (after a regression) |
-| Date | 2026-12-26 |
+| Date | 2026-12-31 |
 | Status | Draft for engineering review. No part of this document is a sign-off. |
 | Author | Claude Opus 5.6 (AI agent) |
 | Companion documents | sim/results/*.txt, waveforms_sim/waveform_compare.md, review_ledger.md, ../bug_report/vlsit_axi4_downsizer_rtl_generation.md |
@@ -24,7 +24,7 @@ This document lets an engineer who has not seen the code judge if a passing test
 
 In scope: the files of `rtl/filelist.f`, both tops, the 18 configurations of section 4.4, simulation, protocol checks, fault detection and the comparison with the cycle model.
 
-Out of scope: formal proof (no proof was run, gap G2), gate-level simulation (no netlist, G3), power and X-propagation (two-state simulator, G1), clock-domain crossing (one clock).
+Out of scope: the formal plan of specification 15.4 (only the limits of the AXI3 write queues were checked, gap G2), gate-level simulation (no netlist, G3), power and X-propagation (two-state simulator, G1), clock-domain crossing (one clock).
 
 ### 1.3 References
 
@@ -77,7 +77,8 @@ Out of scope: formal proof (no proof was run, gap G2), gate-level simulation (no
 | 1 Unit | Splitter | tests/tb_dns_split.sv | Verilator | dns_ref_pkg |
 | 2 Block | Both tops | env/tb_dns.sv | Verilator | dns_ref_pkg, scoreboard, assertions |
 | 2 Block | Both tops, every cycle | tests/tb_dns_replay.sv | Verilator | Cycle model |
-| Qualification | 22 faults in the RTL | tests/run_mutants.py | Verilator | The test must fail |
+| Formal | Limits of the AXI3 write queues | tests/run_formal.py | SymbiYosys | Properties of tests/dns_queue_chk.sv |
+| Qualification | 25 faults in the RTL | tests/run_mutants.py | Verilator | The test must fail |
 
 ### 2.3 Principles
 
@@ -262,13 +263,16 @@ One test uses one DUT instance, one clock and one reset. The frequency has no me
 |---|---|---|
 | env/dns_ref_pkg.sv | 104 | Reference package: expected bursts, slots and responses |
 | env/tb_dns.sv | 1005 | Testbench top with models, scoreboard and coverage counters |
-| tests/dns_tests.svh | 297 | TEST-001 to TEST-019 |
+| tests/dns_tests.svh | 331 | TEST-001 to TEST-019 |
 | tests/dns_axi_chk.sv | 266 | 35 AXI protocol assertions, one instance for each side |
-| tests/dns_bind_chk.sv | 53 | Bound checks of queues, slot range and FSM |
+| tests/dns_bind_chk.sv | 62 | Bound checks of queues, slot range and FSM |
 | tests/tb_dns_split.sv | 161 | TEST-020, splitter alone |
 | tests/tb_dns_replay.sv | 193 | Cycle-exact comparison with the model |
-| tests/run_sim.py | 236 | Build and run |
-| tests/run_mutants.py | 123 | Fault detection, 23 faults |
+| tests/run_sim.py | 237 | Build and run |
+| tests/run_cov.py | 195 | Code and functional coverage, all runs merged |
+| tests/run_formal.py | 69 | Limits of the AXI3 write queues |
+| tests/dns_queue_chk.sv | 26 | Properties for run_formal.py |
+| tests/run_mutants.py | 126 | Fault detection, 25 faults |
 | tests/run_checks.py | 291 | Lint, logic depth, equivalence with an earlier revision |
 | tests/depth_cells.genlib | 28 | Cells of at most four inputs, for the logic depth |
 | tests/depth_noreset.v | 4 | Flop map for the logic depth |
@@ -281,7 +285,7 @@ One test uses one DUT instance, one clock and one reset. The frequency has no me
 | models/gen_waveforms.py | 341 | Figures of the TOP specification |
 | models/gen_module_waveforms.py | 297 | Figures of the module specifications |
 
-Targets: `run_sim.py regress`, `one`, `split`, `waves`, `replay`; `run_mutants.py`; `run_checks.py lint`, `depth`, `equiv`.
+Targets: `run_sim.py regress`, `one`, `split`, `waves`, `replay`; `run_cov.py`; `run_formal.py`; `run_mutants.py`; `run_checks.py lint`, `depth`, `equiv`.
 
 ### 4.4 Configuration
 
@@ -355,7 +359,7 @@ Prerequisites: Python 3; the OSS CAD Suite with OSS_CAD_SUITE set to its folder;
 
 **Internal diagram.** Not needed: one process without internal queues.
 
-**Limitations.** TEST-013 runs only in AXI3 builds and includes a subordinate that gives AWREADY only after the complete burst (BUG-004), TEST-017 only with a slice off, TEST-019 only with all slices on.
+**Limitations.** TEST-013 runs only in AXI3 builds. It includes a subordinate that gives AWREADY only after the complete burst (BUG-004), all lanes at the burst depth, requests without data, long WRAP writes back to back, and random writes with all IDs equally often, TEST-017 only with a slice off, TEST-019 only with all slices on.
 
 ### 5.3 dns_ref_pkg: reference model
 
@@ -463,7 +467,7 @@ Prerequisites: Python 3; the OSS CAD Suite with OSS_CAD_SUITE set to its folder;
 
 **Ports or interface.** Option `--out`.
 
-**Behaviour.** It copies the RTL, adds 23 faults that a plusarg selects, and runs the test of each fault with three seeds without and with the fault.
+**Behaviour.** It copies the RTL, adds 25 faults that a plusarg selects, and runs the test of each fault with three seeds without and with the fault.
 
 **Internal diagram.** Not needed: one process without internal queues.
 
@@ -502,13 +506,14 @@ Reuse target: a new test changes only `tests/dns_tests.svh`, about 10 lines.
 
 | Metric | Kind | Target | Measured by | Merged over |
 |---|---|---|---|---|
-| Line, branch, toggle | code | No target was given by the user | Not measured | Not applicable |
-| COV-001 to COV-004 | functional, counters | Every legal bin hit | Counters printed at the end of a run | Read by hand from the logs |
+| Line, branch | code | No target was given by the user | Verilator `--coverage-line`, `run_cov.py` | All configurations, seeds and instances |
+| Toggle, expression | code | No target was given by the user | Not measured | Not applicable |
+| COV-001 to COV-004 | functional, counters | Every reachable bin hit | Counters printed at the end of a run, `run_cov.py` | Seeds 1 to 3, for each of three configurations |
 | Assertion hits | assertion | Every assertion of a configuration hit | dns_axi_chk; a missing hit fails the run | Each run |
 | Requirement coverage | requirements | Every requirement has a check or an inspection | Section 2.6 | All |
 
-- Merge: there is no coverage database. The counters are in the log of each run.
-- Exclusions and waivers: none; an exclusion would be recorded in section 12.2 after approval by the engineer.
+- Merge: `run_cov.py` adds the Verilator data and the counters of the logs and writes `sim/results/coverage.txt`. Its exit code is 0 only when every run passed and no reachable functional bin is empty.
+- Exclusions: no code point is excluded. The functional bins that the design cannot reach are in section 11.1; the engineer has not approved them yet.
 - Fast closure: directed cases for the corners first, then random batches; TEST-020 covers the splitter completely for two configurations.
 
 ### 6.4 Regression and branches (R-304)
@@ -516,9 +521,11 @@ Reuse target: a new test changes only `tests/dns_tests.svh`, about 10 lines.
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
 | Smoke | `run_sim.py one CFG-AXI4-DEF` | 1 | 2 minutes | Every change |
+| Coverage | `run_cov.py --seeds 1,2,3`; runs the tests of regress and split | 3 | Longer than regress | Before a release |
+| Formal | `run_formal.py` | 0, no random input | Some minutes | Change of the write lanes |
 | Full | regress, split, replay, run_mutants | 3 | About 20 minutes | Before a release |
-| Static | `run_checks.py lint` and `depth` | none | About 10 minutes, nearly all for the largest depth configuration | Every RTL change |
-| Refactoring | `run_checks.py equiv` | none | About 5 minutes | RTL change that must keep the cycle behaviour |
+| Static | `run_checks.py lint` and `depth` | 0, no random input | About 10 minutes, nearly all for the largest depth configuration | Every RTL change |
+| Refactoring | `run_checks.py equiv` | 0, no random input | About 5 minutes | RTL change that must keep the cycle behaviour |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -635,7 +642,8 @@ The runner prints one line for each configuration and seed. Logs are in the work
 | Oracle part | Qualification (without the DUT where possible) | Result and date |
 |---|---|---|
 | Cycle model | check_model.py traffic, nine configurations, and check_mutants.py with 12 faults | After the corrections of BUG-002 to BUG-004: seed sets 1 to 3 passed in all configurations, with a subordinate that waits for the complete burst before AWREADY included, and 12 of 12 faults were detected, 2026-12-25 |
-| All checks and tests | run_mutants.py, 23 faults in the RTL, three seeds | 23 of 23 detected, 2026-12-25 |
+| All checks and tests | run_mutants.py, 25 faults in the RTL, three seeds | 25 of 25 detected, 2026-12-31 |
+| Queue properties | run_formal.py, two control runs with a limit that is too low | Both controls fail as expected, 2026-12-31 |
 
 ### 8.3 Allowance rule
 
@@ -697,7 +705,7 @@ The last-but-two column names the fault of `sim/results/mutants.txt` that qualif
 | TEST-010 | TEST-010 | Exclusive pairs of 1 to 128 bytes, INCR and WRAP, single FIXED; AXI3 locked accesses | C01, C02, C09, C11, C03, C04, C07, C10, C18, C19 | REQ-FUNC-011 | tb_dns | fault 10 | `waveforms_tests/TEST-010.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-011 | TEST-011 | Same and changing IDs, queue full | C14 to C17, C26, C01, C02, C11, C12, C19 | REQ-FUNC-019, REQ-FUNC-020, REQ-PARAM-003 | tb_dns | fault 11 | `waveforms_tests/TEST-011.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-012 | TEST-012 | Every pair of responses in every position | C09, C11, C12, C07, C10, C01 to C04, C19 | REQ-FUNC-016, REQ-FUNC-018, REQ-ERR-001, REQ-ERR-002, REQ-ERR-003 | tb_dns | fault 12 | `waveforms_tests/TEST-012.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
-| TEST-013 | TEST-013 | AXI3 writes with 1 to 4 interleaved streams, lanes full; AWREADY only after the complete burst | C03, C06, C25, C26, C01, C04, C05, C11, C18, C19 | REQ-FUNC-008, REQ-FUNC-021, REQ-FUNC-022, REQ-FUNC-023, REQ-FUNC-024, REQ-PARAM-005 | tb_dns | fault 13, 23 | `waveforms_tests/TEST-013.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
+| TEST-013 | TEST-013 | AXI3 writes with 1 to 4 interleaved streams, lanes full; AWREADY only after the complete burst; all lanes at the burst depth, requests without data, long WRAP back to back, random writes with all IDs | C03, C06, C25, C26, C01, C04, C05, C11, C18, C19 | REQ-FUNC-008, REQ-FUNC-021, REQ-FUNC-022, REQ-FUNC-023, REQ-FUNC-024, REQ-PARAM-005 | tb_dns | fault 13, 23, 24, 25 | `waveforms_tests/TEST-013.vcd` | 2026-12-31: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-014 | TEST-014 | Reset at start and in the middle of traffic | C20, C21, C01 to C05, C07 to C13, C18, C19 | REQ-IF-004, REQ-RESET-001, REQ-RESET-002 | tb_dns | fault 14 | `waveforms_tests/TEST-014.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-015 | TEST-015 | Back-to-back bursts without stalls; single transactions | C23, C24, C01 to C05, C07, C11, C18, C19 | REQ-PERF-001, REQ-PERF-002, REQ-PERF-003 | tb_dns | fault 15 | `waveforms_tests/TEST-015.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
 | TEST-016 | TEST-016 | Extreme widths, address 12 and 64, ID 1 and 32, burst depth 2 | C01 to C05, C07 to C13, C18, C19 | REQ-PARAM-001 to REQ-PARAM-005 | tb_dns | fault 16 | `waveforms_tests/TEST-016.vcd` | 2026-12-25: pass wherever it applies, `sim/results/regression.txt` |
@@ -712,13 +720,14 @@ The last-but-two column names the fault of `sim/results/mutants.txt` that qualif
 
 | Campaign | Date | Tests or rows | Pass | Fail | Not evidenced |
 |---|---|---|---|---|---|
-| Regression, 18 configurations, 3 seeds (`sim/results/regression.txt`) | 2026-12-25 | 54 | 54 | 0 | 0 |
+| Regression, 18 configurations, 3 seeds (`sim/results/regression.txt`) | 2026-12-31 | 54 | 54 | 0 | 0 |
 | TEST-020 (`sim/results/split.txt`) | 2026-12-25 | 2 | 2 | 0 | 0 |
 | Replay, 18 figures and 24 random files (`sim/results/replay.txt`) | 2026-12-25 | 42 | 42 | 0 | 0 |
 | Figures against dumps (`waveforms_sim/waveform_compare.md`) | 2026-12-25 | 18 | 18 | 0 | 0 |
-| Fault detection (`sim/results/mutants.txt`) | 2026-12-25 | 23 | 23 | 0 | 0 |
+| Fault detection (`sim/results/mutants.txt`) | 2026-12-31 | 25 | 25 | 0 | 0 |
+| Queue limits, 5 checks and 2 controls (`sim/results/formal.txt`) | 2026-12-31 | 7 | 7 | 0 | 0 |
 
-The regression simulated 7,416,452 clock cycles.
+The regression simulated 7,915,979 clock cycles. It ran with the coverage builds of `run_cov.py`: same RTL, tests and seeds as `run_sim.py regress`.
 
 ### 10.2 Failing tests
 
@@ -730,11 +739,20 @@ The regression simulated 7,416,452 clock cycles.
 
 | Kind | Status | Evidence |
 |---|---|---|
-| Code coverage | Not measured. The user has not asked for a metric | No output exists |
-| Functional coverage | Counters for COV-001 to COV-004 are in every log. No tool merges them and no bin goal is checked by a script | Logs of the runs |
-| FSM (COV-002) | All legal transitions of the splitter were taken | Logs of the runs and `sim/results/split.txt` |
+| Code coverage | Line 57 of 57, branch 128 of 128, over all 18 configurations and TEST-020. Continuous assignments have no line or branch point, so their terms are not measured. Toggle is not measured | `sim/results/coverage.txt` |
+| Functional coverage | Every reachable bin of COV-001 to COV-004 was hit in CFG-AXI4-DEF (116 bins), CFG-AXI3-DEF (137) and CFG-AXI3-IL4 (189). 18 bins are listed as unreachable, see 11.1 | `sim/results/coverage.txt` |
+| FSM (COV-002) | All legal transitions of the splitter were taken, in every lane | `sim/results/coverage.txt` and `sim/results/split.txt` |
 | Assertions | 35 protocol rules on each side. In every run, each rule that applies was hit and none failed | `sim/results/regression.txt`; the pass rule needs it |
 | Requirement coverage | 46 of 53 requirements have a test or an assertion; 7 use inspection or analysis | Section 2.6 |
+
+### 11.1 Functional bins that cannot be reached
+
+All are queues of the AXI3 write lanes. `run_cov.py` stops if one of them is ever hit.
+
+| Bins | Number | Reason | Evidence | Approval |
+|---|---|---|---|---|
+| Length queue: full; push and pop in one cycle | 4 in CFG-AXI3-DEF, 8 in CFG-AXI3-IL4 | A burst opens only while no lane has an open burst, so the queue holds at most one entry | Complete proof for 1, 2 and 4 lanes, `sim/results/formal.txt` | pending |
+| Attribute queue: full | 2 in CFG-AXI3-DEF, 4 in CFG-AXI3-IL4 | A lane takes a request only when its splitter has room, and the splitter keeps a request until its data are stored | Not proved. Checked for 14 cycles after the reset with 2 lanes. In simulation the queue held at most 2 of 4 or 8 entries | pending |
 
 ## 12. Known gaps and inconsistencies
 
@@ -751,9 +769,9 @@ Compared: specification 0.4, tests, runner, results.
 | # | Gap | Effect |
 |---|---|---|
 | G1 | Two-state simulation | An unknown value on a payload or a missing reset can stay hidden. Random start values reduce the risk |
-| G2 | No formal proof (specification 15.4) | The handshake and queue rules are only sampled by simulation |
+| G2 | The formal plan of specification 15.4 was not run. Only the limits of the AXI3 write queues were checked | The handshake rules and the other queue rules are only sampled by simulation |
 | G3 | No gate-level simulation and no timing analysis | Frequency is not shown; the logic depth is measured without a library |
-| G4 | No code coverage | Unreached code would not be reported |
+| G4 | No toggle or expression coverage | A term of a continuous assignment that never has an effect would not be reported |
 | G5 | The engineer has not reviewed the tests and waveforms | See `review_ledger.md` |
 
 ## 13. Risks, open questions and recommendations
@@ -762,13 +780,14 @@ Compared: specification 0.4, tests, runner, results.
 |---|---|---|---|
 | Formal | Prove the splitter, the slice and the queues | Run the plan of specification 15.4 with a formal tool | User |
 | Second simulator | Run the tests with a four-state simulator | Any simulator with SystemVerilog support | User |
-| Code coverage | Choose a metric and a target | Line and branch coverage of Verilator | User |
+| Code coverage | Line and branch are complete. Decide if expression or toggle coverage is needed, and its target | `--coverage-expr` and `--coverage-toggle` of Verilator | User |
+| Unreachable bins | Approve the list of section 11.1 | Approve, or ask for a complete proof of the attribute queue | User |
 
 ## 14. Approval
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.4 | pending | pending | pending | Engineer review has not been done |
+| as-built | 0.5 | pending | pending | pending | Engineer review has not been done |
 
 ## Appendix A - Reproduction
 
@@ -780,6 +799,8 @@ python tests/run_sim.py split
 python tests/run_sim.py replay --vcddir waveforms_sim
 python tests/compare_waves.py waveforms_sim ../spec/VLSIT_AXI4_DOWNSIZER_HDS/figures
 python tests/run_sim.py waves
+python tests/run_cov.py --seeds 1,2,3 --out sim/results/coverage.txt
+python tests/run_formal.py --out sim/results/formal.txt
 python tests/run_mutants.py --out sim/results/mutants.txt
 python tests/run_checks.py lint
 python tests/run_checks.py depth

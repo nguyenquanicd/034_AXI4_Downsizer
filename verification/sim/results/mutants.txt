@@ -20,5 +20,7 @@ fault 19 TEST-019 CFG-AXI4-DEF  DETECTED  path from VALID to READY              
 fault 20 TEST-020 split         DETECTED  second segment for a WRAP that starts at its container  base PASS, detected with 3 of 3 seeds: CHECK FAIL @33285000 TEST-020 S05 last flag
 fault 21 TEST-007 CFG-AXI4-DEF  DETECTED  repeat counter passes 0 (BUG-001)                       base PASS, detected with 3 of 3 seeds: CHECK FAIL @165000 TEST-007 C01 AW txn 2 got 8feb0080 len 1 size 2 burst 1 lock 0, want 000000008feb0090 len 2
 fault 22 TEST-009 CFG-AXI3-DEF  DETECTED  W beat accepted without a pending write (BUG-003)       base PASS, detected with 3 of 3 seeds: CHECK FAIL @16405000 TEST-009 C13 W beat accepted without a request that can take it
-fault 23 TEST-013 CFG-AXI3-DEF  DETECTED  burst opened before all its beats are stored (BUG-004)  base PASS, detected with 2 of 3 seeds: CHECK FAIL @60726000 TEST-013 C19 writes 10 of 16, reads 0 of 0, left 48
-23 of 23 faults detected
+fault 23 TEST-013 CFG-AXI3-DEF  DETECTED  burst opened before all its beats are stored (BUG-004)  base PASS, detected with 3 of 3 seeds: CHECK FAIL @81936000 TEST-013 C19 writes 0 of 12, reads 0 of 0, left 93
+fault 24 TEST-013 CFG-AXI3-DEF  DETECTED  burst opened while the response queue is full           base PASS, detected with 3 of 3 seeds: BIND FAIL @26165000 tb_dns.g_dut.u_dut.u_wr_path.gen_lane[1].u_lane.u_resp_fifo.u_chk: push when full or pop w
+fault 25 TEST-013 CFG-AXI3-DEF  DETECTED  second WRAP segment starts at the next request          base PASS, detected with 3 of 3 seeds: CHECK FAIL @25475000 TEST-013 C01 AW txn 1 got 04c81040 len 3 size 2 burst 1 lock 0, want 0000000004c81010 len
+25 of 25 faults detected

@@ -66,7 +66,7 @@ def rtl_files():
     return LIB + [os.path.join(RTL, n) for n in names]
 
 
-def compile_tb(name, top, tb, params, trace=False):
+def compile_tb(name, top, tb, params, trace=False, extra=()):
     """Return (exe or None, log)."""
     mdir = os.path.join(WORK, 'build', name)
     os.makedirs(mdir, exist_ok=True)
@@ -79,6 +79,7 @@ def compile_tb(name, top, tb, params, trace=False):
            '--x-assign', 'unique', '-j', '3', '--output-split', '40000', '-MAKEFLAGS', 'OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O1 PYTHON3=' + sys.executable.replace(os.sep, '/'), '-I' + HERE]
     if trace:
         cmd += ['--trace']
+    cmd += list(extra)
     if os.name == 'nt':
         cmd += ['-CFLAGS', '-D_GLIBCXX_USE_CXX11_ABI=0']
     cmd += ['-G%s=%s' % kv for kv in params.items()] + [os.path.join(HERE, 'trace.vlt')] + rtl_files() + tb
@@ -92,8 +93,8 @@ def compile_tb(name, top, tb, params, trace=False):
 TB = [os.path.join(VERIF, 'env', 'dns_ref_pkg.sv'), os.path.join(HERE, 'dns_axi_chk.sv'), os.path.join(HERE, 'dns_bind_chk.sv')]
 
 
-def build(name, trace=False):
-    return compile_tb(name, 'tb_dns', TB + [os.path.join(VERIF, 'env', 'tb_dns.sv')], CONFIGS[name], trace)
+def build(name, trace=False, extra=()):
+    return compile_tb(name, 'tb_dns', TB + [os.path.join(VERIF, 'env', 'tb_dns.sv')], CONFIGS[name], trace, extra)
 
 
 def run(exe, tag, seed=1, test=0, extra=(), timeout=600):
